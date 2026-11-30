@@ -221,7 +221,9 @@ async function claudeRequest(fetch2, access, path, body) {
     response.body?.cancel().catch(() => {
       return;
     });
-    throw new Failure(response.status === 401 || response.status === 403 ? "CLAUDE_SIGN_IN_REQUIRED" : response.status === 429 ? "RATE_LIMITED" : response.status === 404 ? "NOT_SUPPORTED" : "CLAUDE_UNREACHABLE");
+    if (response.status === 429)
+      throw new ClaudeRateLimited(Number(response.headers.get("retry-after")));
+    throw new Failure(response.status === 401 || response.status === 403 ? "CLAUDE_SIGN_IN_REQUIRED" : response.status === 404 ? "NOT_SUPPORTED" : "CLAUDE_UNREACHABLE");
   }
   try {
     return await response.json();
@@ -306,6 +308,14 @@ async function claudeCredits(fetch2, account, now) {
   return parseClaudeCredits(await claudeRequest(fetch2, account.access, "/api/oauth/usage?cedar_ember=1&skip_spend=1"), now);
 }
 
+class ClaudeRateLimited extends Failure {
+  waitMs;
+  constructor(seconds) {
+    super("RATE_LIMITED");
+    this.waitMs = Math.min(Number.isFinite(seconds) && seconds > 0 ? seconds : 60, 900) * 1000;
+  }
+}
+
 class ClaudeRefused extends Failure {
   constructor() {
     super("CREDIT_UNAVAILABLE", 409);
@@ -365,7 +375,27 @@ function createCreditsService(deps = { accounts: readAccounts, fetch: globalThis
       throw new Failure("INVALID_RESPONSE");
     }
   }
-  const creditsFor = async (account) => account.provider === "claude" ? claudeCredits(deps.fetch, account, deps.now()) : parseCredits(await request(account));
+  const claudeLast = new Map;
+  let claudeBlockedUntil = 0;
+  async function claudeFor(account, fresh) {
+    const now = deps.now(), last = claudeLast.get(account.id);
+    if (!fresh && last && now - last.at < 60000)
+      return last.result;
+    try {
+      if (now < claudeBlockedUntil)
+        throw new Failure("RATE_LIMITED");
+      const result = await claudeCredits(deps.fetch, account, now);
+      claudeLast.set(account.id, { at: now, result });
+      return result;
+    } catch (error) {
+      if (error instanceof ClaudeRateLimited)
+        claudeBlockedUntil = now + error.waitMs;
+      if (!fresh && last && error instanceof Failure && error.code === "RATE_LIMITED")
+        return last.result;
+      throw error;
+    }
+  }
+  const creditsFor = async (account, fresh = false) => account.provider === "claude" ? claudeFor(account, fresh) : parseCredits(await request(account));
   function annotate(account, credits) {
     return credits.map((credit) => {
       const redemption = attempts.get(grantKey(account, credit.id)) ?? attempts.get(key(account, credit.id));
@@ -431,7 +461,7 @@ function createCreditsService(deps = { accounts: readAccounts, fetch: globalThis
     revision++;
     let sent = false;
     try {
-      const { credits } = await creditsFor(account);
+      const { credits } = await creditsFor(account, true);
       const credit = credits.find((item) => item.id === input.creditID);
       if (!credit || !canRedeem(credit, deps.now()))
         throw new Failure("CREDIT_UNAVAILABLE", 409);
@@ -450,6 +480,7 @@ function createCreditsService(deps = { accounts: readAccounts, fetch: globalThis
       throw error;
     } finally {
       cached = null;
+      claudeLast.delete(account.id);
       revision++;
     }
   }

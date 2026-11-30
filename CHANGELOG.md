@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.2.2 — 2026-11-30
+
+- Stop triggering Claude's "too many requests": Claude tickets are read at most
+  once a minute, returning to the window no longer forces a read, and after a
+  refusal the service waits for Anthropic's delay while showing the last known
+  tickets. Redemption still checks the ticket with a fresh read.
+
 ## 0.2.1 — 2026-11-30
 
 - Rename the extension to **dex-reset** and the repository to

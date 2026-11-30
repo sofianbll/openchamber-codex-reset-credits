@@ -27,7 +27,7 @@ reload after source changes; disable and re-enable after service changes. Users
 install ready-to-run `panel/` and `service/` entries, not TypeScript source.
 
 ```sh
-bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.1
+bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.2
 bun run docs:dev
 bun run docs:build
 ```

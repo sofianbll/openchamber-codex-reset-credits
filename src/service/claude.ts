@@ -58,8 +58,9 @@ export async function claudeRequest(fetch: typeof globalThis.fetch, access: stri
   } catch { throw new Failure('CLAUDE_UNREACHABLE'); }
   if (!response.ok) {
     void response.body?.cancel().catch(() => undefined);
+    if (response.status === 429) throw new ClaudeRateLimited(Number(response.headers.get('retry-after')));
     throw new Failure(response.status === 401 || response.status === 403 ? 'CLAUDE_SIGN_IN_REQUIRED' :
-      response.status === 429 ? 'RATE_LIMITED' : response.status === 404 ? 'NOT_SUPPORTED' : 'CLAUDE_UNREACHABLE');
+      response.status === 404 ? 'NOT_SUPPORTED' : 'CLAUDE_UNREACHABLE');
   }
   try { return await response.json(); } catch { throw new Failure('INVALID_RESPONSE'); }
 }
@@ -130,6 +131,15 @@ export function parseClaudeCredits(value: unknown, now: number): { credits: Cred
 
 export async function claudeCredits(fetch: typeof globalThis.fetch, account: Account, now: number) {
   return parseClaudeCredits(await claudeRequest(fetch, account.access, '/api/oauth/usage?cedar_ember=1&skip_spend=1'), now);
+}
+
+/** Anthropic rate-limits the usage route hard; `waitMs` honors Retry-After (1 min if absent, at most 15 min). */
+export class ClaudeRateLimited extends Failure {
+  readonly waitMs: number;
+  constructor(seconds: number) {
+    super('RATE_LIMITED');
+    this.waitMs = Math.min(Number.isFinite(seconds) && seconds > 0 ? seconds : 60, 900) * 1000;
+  }
 }
 
 export class ClaudeRefused extends Failure {

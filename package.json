@@ -1,6 +1,6 @@
 {
   "name": "openchamber-dex-reset",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "View and redeem Codex and Claude reset credits in OpenChamber.",
   "private": true,
   "license": "MIT",
