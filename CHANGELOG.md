@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.2.1 — 2026-11-30
+
+- Rename the extension to **dex-reset** and the repository to
+  `openchamber-dex-reset`. The panel and Work Status section show **Reset**.
+  The extension ID stays `codex-reset-credits`, so settings and grants are kept;
+  GitHub redirects the old repository URL.
+- Read Claude reset tickets: requests now identify as Claude Code, without which
+  Anthropic answered `ineligible_reason: surface` and 0.2.0 showed 0 tickets.
+- If Claude still withholds tickets, show the balance as unknown instead of 0.
+
 ## 0.2.0 — 2026-11-30
 
 - Rename the panel and Work Status section to **claudex-reset**. The installation

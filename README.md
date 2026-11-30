@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/public/icon.svg" width="80" height="80" alt="claudex-reset icon">
+  <img src="docs/public/icon.svg" width="80" height="80" alt="dex-reset icon">
 </p>
 
-# claudex-reset for OpenChamber
+# dex-reset for OpenChamber
 
 **See and use Codex and Claude reset credits in OpenChamber.**
 
@@ -13,9 +13,9 @@ connected in OpenCode. No account switching, extra sign-in or automatic redempti
 show tickets from the default local Claude Code profile. Use and confirm a ticket
 inside the extension, just as for Codex. [Setup and limitations](docs/usage.md#claude-resets).
 
-[Website](https://sofianbll.github.io/openchamber-codex-reset-credits/) ·
+[Website](https://sofianbll.github.io/openchamber-dex-reset/) ·
 [Install](docs/installation.md) · [Usage](docs/usage.md) ·
-[Français](https://sofianbll.github.io/openchamber-codex-reset-credits/fr/)
+[Français](https://sofianbll.github.io/openchamber-dex-reset/fr/)
 
 ![Codex resets panel in Compact view, showing fictional accounts and reset credits](docs/public/screenshots/panel-compact.png)
 
@@ -59,17 +59,17 @@ the app version alone does not establish runtime support.
 2. Paste this repository URL:
 
    ```text
-   https://github.com/sofianbll/openchamber-codex-reset-credits
+   https://github.com/sofianbll/openchamber-dex-reset
    ```
 
-3. Review and allow the **host service** capability, then enable **claudex-reset**.
-4. Open **claudex-reset** in the rail or expand its section in **Work Status**.
+3. Review and allow the **host service** capability, then enable **dex-reset**.
+4. Open **dex-reset** in the rail or expand its section in **Work Status**.
    Work Status’s section controls let you hide and reorder it.
 
 The compiled panel and service ship with the extension; users do not need Bun or
-a build step. Git is needed for URL installation. Append **`#v0.2.0`** to pin that
+a build step. Git is needed for URL installation. Append **`#v0.2.1`** to pin that
 release once published. Alternatively, download the prebuilt archive and published
-SHA-256 from [Releases](https://github.com/sofianbll/openchamber-codex-reset-credits/releases),
+SHA-256 from [Releases](https://github.com/sofianbll/openchamber-dex-reset/releases),
 verify it, extract it into a permanent folder and install that folder.
 
 [Installation, updates and archive verification](docs/installation.md).
@@ -118,7 +118,7 @@ bun test
 bun run typecheck
 bun run build
 bun run preview
-bun run package /absolute/path/to/new/openchamber-codex-reset-credits-0.2.0
+bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.1
 bun run docs:dev
 ```
 

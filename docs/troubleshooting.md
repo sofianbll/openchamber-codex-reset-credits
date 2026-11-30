@@ -38,6 +38,6 @@ settings. These sidebar preferences do not remove accounts or hide them in the f
 **Not provided** means Codex did not supply a date, not that the credit never expires.
 Only available, unexpired credits with no previous attempt can be confirmed.
 
-For help, [open an issue](https://github.com/sofianbll/openchamber-codex-reset-credits/issues)
+For help, [open an issue](https://github.com/sofianbll/openchamber-dex-reset/issues)
 with versions, the fixed error code and reproduction steps. Never attach tokens,
 credential databases or private account details.

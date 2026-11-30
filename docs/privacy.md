@@ -36,6 +36,9 @@ token and never reads browser cookies. The access token goes only to the fixed
 the account and organization against Claude’s profile response and revalidates
 the offer before sending a confirmed reset. The panel receives the account label,
 identifiers, ticket metadata and fixed error codes, never the token.
+Requests identify as Claude Code (`x-app: cli` and a `claude-cli/<version>`
+User-Agent, with the version read from the `~/.local/bin/claude` link), because
+Anthropic withholds reset tickets from other clients.
 
 An unrecognized reset response blocks another attempt for the same Claude offer
 in the running service, even if its reported quantity changes. Anthropic’s

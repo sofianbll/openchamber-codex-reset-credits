@@ -27,13 +27,13 @@ reload after source changes; disable and re-enable after service changes. Users
 install ready-to-run `panel/` and `service/` entries, not TypeScript source.
 
 ```sh
-bun run package /absolute/path/to/new/openchamber-codex-reset-credits-0.2.0
+bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.1
 bun run docs:dev
 bun run docs:build
 ```
 
 The docs use VitePress 1.6.4, with English and French pages, local search and base
-`/openchamber-codex-reset-credits/`. Keep both languages aligned when behaviour changes.
+`/openchamber-dex-reset/`. Keep both languages aligned when behaviour changes.
 Packaging creates a new installable folder, `.tar.gz` archive and `.sha256` file;
 the output paths must not already exist.
 
@@ -54,8 +54,9 @@ has been tested. Remote OpenCode, custom database paths, V1 `auth.json`, VS Code
 mobile hosting are outside scope. No live credit consumption has been verified.
 
 For small fixes, send a pull request; discuss larger changes in an issue first.
-See [Contributing on GitHub](https://github.com/sofianbll/openchamber-codex-reset-credits/blob/main/CONTRIBUTING.md).
+See [Contributing on GitHub](https://github.com/sofianbll/openchamber-dex-reset/blob/main/CONTRIBUTING.md).
 Do not include credentials or private account data in fixtures, logs or screenshots.
+
 ## Claude reset contract
 
 The experimental connector follows the bundled client behavior observed in Claude
@@ -64,3 +65,7 @@ usage and posts the offer and request IDs to the organization reset endpoint.
 Stock and immediate usability are separate. A confirmed reset, a known refusal
 and an unknown outcome have different UI states. The service and Chromium tests
 use synthetic accounts and exercise the same confirmation flow as Codex.
+They cannot establish that Anthropic exposes paid-account offers through the
+Claude Code login. A real read can return HTTP 200 with `ineligible_reason:
+surface` even when the web app shows tickets. Treat it as unknown inventory,
+and verify a read against the intended account before claiming compatibility.

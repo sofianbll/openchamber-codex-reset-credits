@@ -25,6 +25,6 @@ test('report error codes use an exact allowlist, not a code-shaped regex', () =>
   for (const code of ['SYNTHETIC_TOKEN', 'DATABASE_SYNTHETIC_SECRET', 'SERVICE_SYNTHETIC_SECRET', 'SQLITE_UNAVAILABLE\nsynthetic-private', 'synthetic_unverified_code', null]) {
     expect(reportErrorCode(code)).toBe('unknown');
   }
-  expect(BUG_REPORT_URL).toBe('https://github.com/sofianbll/openchamber-codex-reset-credits/issues/new?template=bug_report.md');
+  expect(BUG_REPORT_URL).toBe('https://github.com/sofianbll/openchamber-dex-reset/issues/new?template=bug_report.md');
   expect([...new URL(BUG_REPORT_URL).searchParams.keys()]).toEqual(['template']);
 });

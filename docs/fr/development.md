@@ -28,13 +28,13 @@ après modification ; désactivez puis réactivez après un changement du servic
 Les utilisateurs installent les entrées compilées `panel/` et `service/`, pas le TypeScript.
 
 ```sh
-bun run package /absolute/path/to/new/openchamber-codex-reset-credits-0.2.0
+bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.1
 bun run docs:dev
 bun run docs:build
 ```
 
 La documentation utilise VitePress 1.6.4, deux langues, la recherche locale et la
-base `/openchamber-codex-reset-credits/`. Gardez les traductions cohérentes avec le comportement.
+base `/openchamber-dex-reset/`. Gardez les traductions cohérentes avec le comportement.
 Le packaging crée un nouveau dossier installable, une archive `.tar.gz` et un fichier
 `.sha256` ; les chemins de sortie ne doivent pas déjà exister.
 
@@ -56,5 +56,5 @@ ont été testées. OpenCode distant, chemins personnalisés, V1 `auth.json`, h�
 VS Code et mobile sont hors périmètre. Aucune consommation réelle n’a été vérifiée.
 
 Proposez directement une pull request pour une petite correction ; discutez d’abord
-les changements importants dans une issue. Voir [Contribuer sur GitHub](https://github.com/sofianbll/openchamber-codex-reset-credits/blob/main/CONTRIBUTING.md).
+les changements importants dans une issue. Voir [Contribuer sur GitHub](https://github.com/sofianbll/openchamber-dex-reset/blob/main/CONTRIBUTING.md).
 N’ajoutez jamais d’identifiants ni de données privées aux fixtures, journaux ou captures.

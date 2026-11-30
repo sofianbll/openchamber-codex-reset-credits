@@ -21,13 +21,13 @@ OpenCode 2 sont pris en charge. Pas de serveur OpenCode distant ni de chemin per
 2. Collez l’URL du dépôt :
 
    ```text
-   https://github.com/sofianbll/openchamber-codex-reset-credits
+   https://github.com/sofianbll/openchamber-dex-reset
    ```
 
 3. Vérifiez et autorisez le **service hôte**, puis
-   activez **claudex-reset**. Le service utilise les jetons de vos comptes pour
+   activez **dex-reset**. Le service utilise les jetons de vos comptes pour
    contacter les fournisseurs ; [consultez les limites](privacy.md).
-4. Ouvrez **claudex-reset** dans le rail ou **Work Status**. Les contrôles de section
+4. Ouvrez **dex-reset** dans le rail ou **Work Status**. Les contrôles de section
    de Work Status permettent de l’afficher, la masquer et la réordonner.
 
 Les fichiers compilés sont inclus : ni Bun, ni installation de dépendances, ni
@@ -37,10 +37,10 @@ Le service **n’est pas isolé par une sandbox système**.
 ## Mises à jour et version fixe
 
 Utilisez les contrôles de mise à jour dans **Paramètres → Extensions**. Pour fixer
-la version 0.2.0 une fois publiée :
+la version 0.2.1 une fois publiée :
 
 ```text
-https://github.com/sofianbll/openchamber-codex-reset-credits#v0.2.0
+https://github.com/sofianbll/openchamber-dex-reset#v0.2.1
 ```
 
 Une URL avec tag reste sur cette version. Sans tag, elle suit la branche par défaut.
@@ -48,7 +48,7 @@ Une URL avec tag reste sur cette version. Sans tag, elle suit la branche par dé
 ## Autre option : archive de version
 
 Une fois publiée, téléchargez l’archive `.tar.gz` précompilée et son empreinte SHA-256
-depuis les [Releases GitHub](https://github.com/sofianbll/openchamber-codex-reset-credits/releases).
+depuis les [Releases GitHub](https://github.com/sofianbll/openchamber-dex-reset/releases).
 Vérifiez l’archive avant de l’extraire :
 
 ```sh

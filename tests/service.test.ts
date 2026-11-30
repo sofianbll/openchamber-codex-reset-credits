@@ -234,6 +234,9 @@ describe('Claude resets', () => {
     const claude = setup(({ init, url }) => {
       expect(init.redirect).toBe('error');
       expect(new Headers(init.headers).get('authorization')).toBe(`Bearer ${account.access}`);
+      // Without the Claude Code surface headers, Anthropic answers ineligible_reason: surface.
+      expect(new Headers(init.headers).get('x-app')).toBe('cli');
+      expect(new Headers(init.headers).get('user-agent')).toMatch(/^claude-cli\/\d+\.\d+\.\d+ \(external, cli\)$/);
       if (init.method === 'GET') {
         expect(url).toBe('https://api.anthropic.com/api/oauth/usage?cedar_ember=1&skip_spend=1');
         return usage({ ...grant, resets_left: left }, { ...grant, id: 'fable', resets_left: 1, gives_back_weekly: true, usable_now: false });
@@ -292,6 +295,15 @@ describe('Claude resets', () => {
     const missing = setup(() => json({}), [account]);
     expect((await missing.service.list()).accounts[0]).toMatchObject({ availableCount: null, error: 'NOT_SUPPORTED' });
     expect([...calls, ...expired.calls, ...missing.calls].every(({ init }) => init.method === 'GET')).toBe(true);
+  });
+
+  test('Claude withholding inventory on this surface is not an empty balance', async () => {
+    const surface = setup(() => json({ cedar_ember: { eligible: false, ineligible_reason: 'surface', grants: [] } }), [account]);
+    expect((await surface.service.list()).accounts[0]).toMatchObject({
+      availableCount: null, credits: null, error: 'CLAUDE_SURFACE_UNSUPPORTED',
+    });
+    const noGrant = setup(() => json({ cedar_ember: { eligible: false, ineligible_reason: 'no_grant', grants: [] } }), [account]);
+    expect((await noGrant.service.list()).accounts[0]).toMatchObject({ availableCount: 0, credits: [], error: null });
   });
 });
 

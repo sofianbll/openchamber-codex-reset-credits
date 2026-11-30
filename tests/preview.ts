@@ -39,6 +39,10 @@ fixtures.claude = { fetchedAt: fixtures.confirm!.fetchedAt, accounts: [
     { ...credit, id: 'fable:1', reset_type: 'claude_fable', status: 'unavailable', title: null, description: null, quantity: 1 },
   ] },
 ] };
+fixtures.claude_surface = { fetchedAt: fixtures.confirm!.fetchedAt, accounts: [
+  ...fixtures.confirm!.accounts,
+  { ...fixtures.claude.accounts[1]!, availableCount: null, credits: null, error: 'CLAUDE_SURFACE_UNSUPPORTED' },
+] };
 // Same fields and wording as the live Codex answer; IDs and dates are synthetic.
 const fullReset = { ...credit, title: 'Full reset', reset_type: 'codex_rate_limits',
   description: "Thanks for using Codex! You've been granted one free rate limit reset." };

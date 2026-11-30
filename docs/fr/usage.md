@@ -1,6 +1,6 @@
 # Utiliser les crédits de réinitialisation
 
-Ouvrez **claudex-reset** dans le rail pour le panneau complet, ou sa section dans
+Ouvrez **dex-reset** dans le rail pour le panneau complet, ou sa section dans
 **Work Status** pour la sidebar. Les deux partagent les comptes, crédits et service.
 
 ## Trois vues
@@ -64,7 +64,7 @@ maximum). Une erreur de connexion apparaît comme une erreur, jamais comme zéro
 ## Resets Claude
 
 Connectez-vous à Claude Code sur la machine qui exécute le service OpenChamber.
-Dans **claudex-reset → roue dentée**, cochez **Activer les resets Claude**. Seul
+Dans **dex-reset → roue dentée**, cochez **Activer les resets Claude**. Seul
 le profil Claude Code par défaut est lu. Vérifiez l’adresse affichée, puis
 choisissez **Utiliser → Confirmer la consommation** dans l’extension.
 
@@ -75,6 +75,9 @@ compte Claude](https://claude.ai/settings/usage?highlight=resets).
 
 Cette option utilise une API privée d’Anthropic. Elle peut cesser de fonctionner ;
 la consommation d’un ticket Claude réel n’a pas été vérifiée.
+Si Claude ne communique pas les tickets via la connexion Claude Code, le solde
+reste inconnu dans l’extension. Des tickets peuvent être visibles dans
+[Claude → Paramètres → Utilisation](https://claude.ai/settings/usage?highlight=resets).
 
 ## Signaler un bug
 
