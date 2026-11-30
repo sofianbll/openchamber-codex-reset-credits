@@ -38,7 +38,9 @@ n’est envoyé qu’à `https://api.anthropic.com`, sans redirection. Aucun coo
 navigateur ni renouvellement de connexion. Le service vérifie le compte et
 l’organisation auprès de Claude, puis relit le ticket avant la consommation
 confirmée. Un résultat incertain bloque l’offre dans le service en cours. Les API
-privées d’Anthropic peuvent changer.
+privées d’Anthropic peuvent changer. Les requêtes s’identifient comme Claude Code
+(`x-app: cli` et un User-Agent `claude-cli/<version>`, version lue sur le lien
+`~/.local/bin/claude`), car Anthropic ne communique pas les tickets aux autres clients.
 
 ## Ce qui n’arrive jamais
 

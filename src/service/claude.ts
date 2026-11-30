@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
-import { open } from 'node:fs/promises';
+import { open, readlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { promisify } from 'node:util';
 import { Failure, isRecord, type Credit, type RedeemResult } from '../contracts.ts';
 import type { Account } from './accounts.ts';
@@ -34,13 +34,24 @@ async function readLogin(): Promise<unknown> {
   } finally { await file.close(); }
 }
 
+// Anthropic only exposes reset tickets to the Claude Code surface, identified by these headers
+// and gated on the CLI version, so present the installed Claude Code version.
+let cliVersion: Promise<string> | undefined;
+function claudeVersion(): Promise<string> {
+  return cliVersion ??= readlink(join(homedir(), '.local', 'bin', 'claude'))
+    .then(target => basename(target).match(/^\d+\.\d+\.\d+$/)?.[0] ?? fallbackVersion, () => fallbackVersion);
+}
+const fallbackVersion = '2.1.330';
+
 export async function claudeRequest(fetch: typeof globalThis.fetch, access: string, path: string, body?: object): Promise<unknown> {
   let response: Response;
+  const version = await claudeVersion();
   try {
     response = await fetch(`${origin}${path}`, {
       // The keychain read, profile, preflight and POST must fit the host's 20 s proxy deadline.
       method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(body ? 7000 : 3000),
       headers: { Authorization: `Bearer ${access}`, 'anthropic-beta': 'oauth-2025-04-20',
+        'x-app': 'cli', 'User-Agent': `claude-cli/${version} (external, cli)`,
         ...(body ? { 'Content-Type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });

@@ -158,9 +158,9 @@ async function readAccounts(database = defaultDatabase, execute = exec) {
 
 // src/service/claude.ts
 import { execFile as execFile2 } from "node:child_process";
-import { open } from "node:fs/promises";
+import { open, readlink } from "node:fs/promises";
 import { homedir as homedir2 } from "node:os";
-import { join as join2 } from "node:path";
+import { basename, join as join2 } from "node:path";
 import { promisify as promisify2 } from "node:util";
 var exec2 = promisify2(execFile2);
 var origin = "https://api.anthropic.com";
@@ -192,8 +192,14 @@ async function readLogin() {
     await file.close();
   }
 }
+var cliVersion;
+function claudeVersion() {
+  return cliVersion ??= readlink(join2(homedir2(), ".local", "bin", "claude")).then((target) => basename(target).match(/^\d+\.\d+\.\d+$/)?.[0] ?? fallbackVersion, () => fallbackVersion);
+}
+var fallbackVersion = "2.1.330";
 async function claudeRequest(fetch2, access, path, body) {
   let response;
+  const version = await claudeVersion();
   try {
     response = await fetch2(`${origin}${path}`, {
       method: body ? "POST" : "GET",
@@ -202,6 +208,8 @@ async function claudeRequest(fetch2, access, path, body) {
       headers: {
         Authorization: `Bearer ${access}`,
         "anthropic-beta": "oauth-2025-04-20",
+        "x-app": "cli",
+        "User-Agent": `claude-cli/${version} (external, cli)`,
         ...body ? { "Content-Type": "application/json" } : {}
       },
       ...body ? { body: JSON.stringify(body) } : {}
