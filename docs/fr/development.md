@@ -28,7 +28,7 @@ après modification ; désactivez puis réactivez après un changement du servic
 Les utilisateurs installent les entrées compilées `panel/` et `service/`, pas le TypeScript.
 
 ```sh
-bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.1
+bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.2
 bun run docs:dev
 bun run docs:build
 ```

@@ -297,6 +297,32 @@ describe('Claude resets', () => {
     expect([...calls, ...expired.calls, ...missing.calls].every(({ init }) => init.method === 'GET')).toBe(true);
   });
 
+  test('Claude reads are reused for a minute and a 429 waits out Retry-After while keeping the last tickets', async () => {
+    let clock = now, limited = false;
+    const calls: Call[] = [];
+    const service = createCreditsService({ accounts: async () => [account], now: () => clock,
+      fetch: (async (url: string, init: RequestInit) => {
+        calls.push({ url, init });
+        return limited ? new Response(null, { status: 429, headers: { 'retry-after': '120' } }) : usage(grant);
+      }) as typeof fetch });
+    expect((await service.list(true)).accounts[0]).toMatchObject({ availableCount: 2, error: null });
+    clock += 31_000;
+    await service.list(true);
+    expect(calls).toHaveLength(1);
+    limited = true;
+    clock += 30_000;
+    expect((await service.list(true)).accounts[0]).toMatchObject({ availableCount: 2, error: null });
+    clock += 61_000;
+    expect((await service.list(true)).accounts[0]).toMatchObject({ availableCount: 2, error: null });
+    expect(calls).toHaveLength(2);
+    await expect(service.redeem(select())).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    expect(calls).toHaveLength(2);
+    limited = false;
+    clock += 60_000;
+    await service.list(true);
+    expect(calls).toHaveLength(3);
+  });
+
   test('Claude withholding inventory on this surface is not an empty balance', async () => {
     const surface = setup(() => json({ cedar_ember: { eligible: false, ineligible_reason: 'surface', grants: [] } }), [account]);
     expect((await surface.service.list()).accounts[0]).toMatchObject({

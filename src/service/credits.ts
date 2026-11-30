@@ -4,7 +4,7 @@ import {
   type AccountSnapshot, type Credit, type RedemptionState, type RedeemResult, type Snapshot,
 } from '../contracts.ts';
 import { readAccounts, type Account } from './accounts.ts';
-import { ClaudeRefused, claudeCredits, redeemClaude } from './claude.ts';
+import { ClaudeRateLimited, ClaudeRefused, claudeCredits, redeemClaude } from './claude.ts';
 
 const backend = 'https://chatgpt.com/backend-api/wham/rate-limit-reset-credits';
 type Dependencies = { accounts: () => Promise<Account[]>; fetch: typeof globalThis.fetch; now: () => number };
@@ -48,8 +48,26 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
     try { return await response.json(); } catch { throw new Failure('INVALID_RESPONSE'); }
   }
 
-  const creditsFor = async (account: Account) => account.provider === 'claude'
-    ? claudeCredits(deps.fetch, account, deps.now()) : parseCredits(await request(account));
+  // Anthropic blocks the usage route for minutes after a few reads: reuse a read for a minute,
+  // wait out Retry-After, and keep showing the last known tickets meanwhile. Redemption reads fresh.
+  const claudeLast = new Map<string, { at: number; result: Awaited<ReturnType<typeof claudeCredits>> }>();
+  let claudeBlockedUntil = 0;
+  async function claudeFor(account: Account, fresh: boolean) {
+    const now = deps.now(), last = claudeLast.get(account.id);
+    if (!fresh && last && now - last.at < 60_000) return last.result;
+    try {
+      if (now < claudeBlockedUntil) throw new Failure('RATE_LIMITED');
+      const result = await claudeCredits(deps.fetch, account, now);
+      claudeLast.set(account.id, { at: now, result });
+      return result;
+    } catch (error) {
+      if (error instanceof ClaudeRateLimited) claudeBlockedUntil = now + error.waitMs;
+      if (!fresh && last && error instanceof Failure && error.code === 'RATE_LIMITED') return last.result;
+      throw error;
+    }
+  }
+  const creditsFor = async (account: Account, fresh = false) => account.provider === 'claude'
+    ? claudeFor(account, fresh) : parseCredits(await request(account));
   function annotate(account: Account, credits: Credit[]): Credit[] {
     return credits.map((credit) => {
       const redemption = attempts.get(grantKey(account, credit.id)) ?? attempts.get(key(account, credit.id));
@@ -101,7 +119,7 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
     revision++;
     let sent = false;
     try {
-      const { credits } = await creditsFor(account);
+      const { credits } = await creditsFor(account, true);
       const credit = credits.find((item) => item.id === input.creditID);
       if (!credit || !canRedeem(credit, deps.now())) throw new Failure('CREDIT_UNAVAILABLE', 409);
       sent = true;
@@ -120,6 +138,7 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
       throw error;
     } finally {
       cached = null;
+      claudeLast.delete(account.id);
       revision++;
     }
   }

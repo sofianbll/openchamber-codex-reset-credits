@@ -614,7 +614,8 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && confirmation) { event.preventDefault(); cancelConfirmation(); }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && context) void readPreferences().then(() => refresh(true));
+  // Returning to the window reuses the service's short cache; only the refresh button forces a read.
+  if (document.visibilityState === 'visible' && context) void readPreferences().then(() => refresh());
 });
 document.addEventListener('pointerdown', event => {
   if (!settingsOpen || !(event.target instanceof Element) || event.target.closest('.settings, .settings-toggle')) return;
