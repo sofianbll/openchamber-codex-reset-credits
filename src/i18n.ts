@@ -10,7 +10,7 @@ const en = {
   onAccount: 'on', detailsOf: 'Details of', identifier: 'Identifier', type: 'Type', codexLimits: 'Codex limits',
   availableState: 'Available', pendingState: 'In progress', used: 'Used', verify: 'Verify', unavailableState: 'Unavailable', expiresToday: 'Expires today',
   expiresIn: 'Expires in', days: 'days', dayUnit: 'd', usedCount: 'used', expiredCount: 'expired',
-  title: 'Codex resets', refresh: 'Refresh', loading: 'Loading accounts…', active: 'Active',
+  refresh: 'Refresh', loading: 'Loading accounts…', active: 'Active',
   intro: 'Reset credits for the ChatGPT accounts connected in OpenCode.',
   available: 'available', unknown: 'Unknown', noAccounts: 'No ChatGPT OAuth accounts found. Connect one in Settings > Providers.',
   noCredits: 'No reset credits for this account.', obtained: 'Obtained', expires: 'Expires', notProvided: 'Not provided',
@@ -34,6 +34,14 @@ const en = {
   unsupported: 'Reset credits are not supported for this account.', limited: 'Too many requests. Wait before refreshing.',
   denied: 'This account cannot access reset credits.', invalid: 'The service returned an unexpected response.',
   unreachable: 'Codex could not be reached. Refresh to try again.', expired: 'Expired',
+  claudeEnable: 'Enable Claude resets',
+  claudeEnableNote: 'Uses the default local Claude Code login with Anthropic’s private API. Experimental; it can stop working.',
+  claudeAuth: 'Sign in to the default Claude Code profile, then refresh.',
+  claudeUnreachable: 'Claude could not be reached. Refresh to try again.',
+  claudeDisabled: 'Claude resets are disabled in the panel settings.',
+  claudeFull: 'Full Claude reset', claudeFable: 'Fable reset', claudeSession: 'Claude 5-hour reset',
+  claudeWeekly: 'Claude weekly reset', claudeReset: 'Claude reset', claudeResetDone: 'Claude confirmed the reset.',
+  claudeFableEffect: 'Restores the weekly usage spent on Fable and refills the 5-hour window if your plan has one.',
 };
 
 const fr: typeof en = {
@@ -48,7 +56,7 @@ const fr: typeof en = {
   onAccount: 'sur', detailsOf: 'Détails de', identifier: 'Identifiant', type: 'Type', codexLimits: 'Limites Codex',
   availableState: 'Disponible', pendingState: 'En cours', used: 'Utilisé', verify: 'À vérifier', unavailableState: 'Indisponible', expiresToday: 'Expire aujourd’hui',
   expiresIn: 'Expire dans', days: 'jours', dayUnit: 'j', usedCount: 'utilisé(s)', expiredCount: 'expiré(s)',
-  title: 'Réinitialisations Codex', refresh: 'Actualiser', loading: 'Chargement des comptes…', active: 'Actif',
+  refresh: 'Actualiser', loading: 'Chargement des comptes…', active: 'Actif',
   intro: 'Crédits de réinitialisation des comptes ChatGPT connectés dans OpenCode.',
   available: 'disponible(s)', unknown: 'Inconnu', noAccounts: 'Aucun compte ChatGPT OAuth. Connectez-en un dans Paramètres > Fournisseurs.',
   noCredits: 'Aucun crédit de réinitialisation pour ce compte.', obtained: 'Obtenu le', expires: 'Expire le', notProvided: 'Non communiqué',
@@ -72,6 +80,14 @@ const fr: typeof en = {
   unsupported: 'Les crédits de réinitialisation ne sont pas pris en charge pour ce compte.', limited: 'Trop de demandes. Patientez avant d’actualiser.',
   denied: 'Ce compte ne peut pas accéder aux crédits de réinitialisation.', invalid: 'Le service a renvoyé une réponse inattendue.',
   unreachable: 'Codex est injoignable. Actualisez pour réessayer.', expired: 'Expiré',
+  claudeEnable: 'Activer les resets Claude',
+  claudeEnableNote: 'Utilise la connexion locale par défaut de Claude Code et l’API privée d’Anthropic. Expérimental : peut cesser de fonctionner.',
+  claudeAuth: 'Connectez-vous au profil par défaut de Claude Code, puis actualisez.',
+  claudeUnreachable: 'Claude est injoignable. Actualisez pour réessayer.',
+  claudeDisabled: 'Les resets Claude sont désactivés dans les réglages du panneau.',
+  claudeFull: 'Reset complet Claude', claudeFable: 'Reset Fable', claudeSession: 'Reset Claude 5 h',
+  claudeWeekly: 'Reset hebdomadaire Claude', claudeReset: 'Reset Claude', claudeResetDone: 'Claude a confirmé le reset.',
+  claudeFableEffect: 'Rend l’usage hebdomadaire dépensé sur Fable et recharge la fenêtre de 5 h si votre forfait en a une.',
 };
 
 export const messages = (locale: string): typeof en => locale.toLowerCase().startsWith('fr') ? fr : en;

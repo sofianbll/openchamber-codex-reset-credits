@@ -4,6 +4,7 @@ import {
   type AccountSnapshot, type Credit, type RedemptionState, type RedeemResult, type Snapshot,
 } from '../contracts.ts';
 import { readAccounts, type Account } from './accounts.ts';
+import { ClaudeRefused, claudeCredits, redeemClaude } from './claude.ts';
 
 const backend = 'https://chatgpt.com/backend-api/wham/rate-limit-reset-credits';
 type Dependencies = { accounts: () => Promise<Account[]>; fetch: typeof globalThis.fetch; now: () => number };
@@ -16,6 +17,8 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
   // shortcut: locks are memory-only; persist them before adding restart-safe retries.
   const attempts = new Map<string, RedemptionState>();
   const key = (account: Account, creditID: string) => JSON.stringify([account.accountID, creditID]);
+  // Claude grants can contain several resets. Block an ambiguous result for the whole grant.
+  const grantKey = (account: Account, creditID: string) => key(account, account.provider === 'claude' ? creditID.split(':')[0]! : creditID);
 
   async function request(account: Account, body?: { credit_id: string; redeem_request_id: string }): Promise<unknown> {
     if (!account.accountID) throw new Failure('ACCOUNT_ID_MISSING', 409);
@@ -45,10 +48,11 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
     try { return await response.json(); } catch { throw new Failure('INVALID_RESPONSE'); }
   }
 
-  const creditsFor = async (account: Account) => parseCredits(await request(account));
+  const creditsFor = async (account: Account) => account.provider === 'claude'
+    ? claudeCredits(deps.fetch, account, deps.now()) : parseCredits(await request(account));
   function annotate(account: Account, credits: Credit[]): Credit[] {
     return credits.map((credit) => {
-      const redemption = attempts.get(key(account, credit.id));
+      const redemption = attempts.get(grantKey(account, credit.id)) ?? attempts.get(key(account, credit.id));
       return redemption ? { ...credit, redemption } : credit;
     });
   }
@@ -60,12 +64,15 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
     const operation: Promise<Snapshot> = (async () => {
       const accounts = await deps.accounts();
       const results = await Promise.all(accounts.map(async (account): Promise<AccountSnapshot> => {
-        const visible = { id: account.id, label: account.label, active: account.active };
+        const visible = { id: account.id, label: account.label, active: account.active,
+          ...(account.provider ? { provider: account.provider } : {}) };
         try {
+          if (account.error) throw new Failure(account.error);
           const result = await creditsFor(account);
           return { ...visible, credits: annotate(account, result.credits), availableCount: result.availableCount, error: null };
         } catch (error) {
-          return { ...visible, credits: null, availableCount: null, error: error instanceof Failure ? error.code : 'CODEX_ERROR' };
+          return { ...visible, credits: null, availableCount: null,
+            error: error instanceof Failure ? error.code : account.provider === 'claude' ? 'CLAUDE_UNREACHABLE' : 'CODEX_ERROR' };
         }
       }));
       const snapshot = { fetchedAt: new Date(deps.now()).toISOString(), accounts: results };
@@ -86,8 +93,9 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
     const account = (await deps.accounts()).find((candidate) => candidate.id === input.credentialID);
     if (!account) throw new Failure('ACCOUNT_NOT_FOUND', 404);
     if (!account.accountID) throw new Failure('ACCOUNT_ID_MISSING', 409);
-    const target = key(account, input.creditID);
-    if (attempts.has(target)) throw new Failure('ALREADY_REQUESTED', 409);
+    const exact = key(account, input.creditID);
+    const target = grantKey(account, input.creditID);
+    if (attempts.has(target) || attempts.has(exact)) throw new Failure('ALREADY_REQUESTED', 409);
     attempts.set(target, 'pending');
     cached = null;
     revision++;
@@ -97,12 +105,14 @@ export function createCreditsService(deps: Dependencies = { accounts: readAccoun
       const credit = credits.find((item) => item.id === input.creditID);
       if (!credit || !canRedeem(credit, deps.now())) throw new Failure('CREDIT_UNAVAILABLE', 409);
       sent = true;
-      const response = await request(account, { credit_id: input.creditID, redeem_request_id: randomUUID() });
-      const result = parseRedeemResult(response);
-      attempts.set(target, 'requested');
+      const requestID = randomUUID();
+      const result = account.provider === 'claude' ? await redeemClaude(deps.fetch, account, credit, requestID) :
+        parseRedeemResult(await request(account, { credit_id: input.creditID, redeem_request_id: requestID }));
+      attempts.delete(target);
+      attempts.set(exact, 'requested');
       return result;
     } catch (error) {
-      if (sent) {
+      if (sent && !(error instanceof ClaudeRefused)) {
         attempts.set(target, 'unknown');
         throw new Failure('REDEMPTION_UNKNOWN', 409);
       }

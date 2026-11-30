@@ -1,6 +1,6 @@
 # Utiliser les crédits de réinitialisation
 
-Ouvrez **Codex resets** dans le rail pour le panneau complet, ou sa section dans
+Ouvrez **claudex-reset** dans le rail pour le panneau complet, ou sa section dans
 **Work Status** pour la sidebar. Les deux partagent les comptes, crédits et service.
 
 ## Trois vues
@@ -60,6 +60,21 @@ suspendre les efface, sans prouver l’échec de la consommation. [Détails](pri
 
 **Actualiser** relit comptes et crédits en contournant le cache normal (30 secondes
 maximum). Une erreur de connexion apparaît comme une erreur, jamais comme zéro crédit.
+
+## Resets Claude
+
+Connectez-vous à Claude Code sur la machine qui exécute le service OpenChamber.
+Dans **claudex-reset → roue dentée**, cochez **Activer les resets Claude**. Seul
+le profil Claude Code par défaut est lu. Vérifiez l’adresse affichée, puis
+choisissez **Utiliser → Confirmer la consommation** dans l’extension.
+
+Un ticket peut rester en stock même si Claude ne permet pas de l’utiliser immédiatement.
+Un reset Fable rend l’usage hebdomadaire dépensé sur Fable et recharge la fenêtre
+de 5 h si le forfait en a une. En cas de résultat incertain, vérifiez l’[usage du
+compte Claude](https://claude.ai/settings/usage?highlight=resets).
+
+Cette option utilise une API privée d’Anthropic. Elle peut cesser de fonctionner ;
+la consommation d’un ticket Claude réel n’a pas été vérifiée.
 
 ## Signaler un bug
 

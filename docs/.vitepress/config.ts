@@ -14,8 +14,8 @@ const sidebar = (fr = false) => [
 ];
 
 export default defineConfig({
-  title: 'Codex resets',
-  description: 'See and use Codex reset credits for the ChatGPT accounts connected in OpenCode.',
+  title: 'claudex-reset',
+  description: 'See and use Codex and Claude reset credits in OpenChamber.',
   base: '/openchamber-codex-reset-credits/',
   cleanUrls: false,
   head: [
@@ -26,7 +26,7 @@ export default defineConfig({
     root: { label: 'English', lang: 'en', themeConfig: {
       nav: [{ text: 'Install', link: '/installation' }, { text: 'Usage', link: '/usage' }], sidebar: sidebar(),
     } },
-    fr: { label: 'Français', lang: 'fr', link: '/fr/', description: 'Consultez et utilisez les crédits de réinitialisation Codex des comptes ChatGPT connectés dans OpenCode.', themeConfig: {
+    fr: { label: 'Français', lang: 'fr', link: '/fr/', description: 'Consultez et utilisez vos crédits de réinitialisation Codex et Claude dans OpenChamber.', themeConfig: {
       nav: [{ text: 'Installer', link: '/fr/installation' }, { text: 'Utilisation', link: '/fr/usage' }], sidebar: sidebar(true),
       docFooter: { prev: 'Précédent', next: 'Suivant' }, outline: { label: 'Sur cette page' },
       sidebarMenuLabel: 'Sommaire', returnToTopLabel: 'Haut de page', langMenuLabel: 'Changer de langue', darkModeSwitchLabel: 'Apparence',

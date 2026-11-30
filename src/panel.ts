@@ -58,6 +58,7 @@ async function readPreferences(initial = false) {
   // A visibility refresh must not move or hide an explicit consumption confirmation.
   if (confirmation || pending) return;
   preferences = stored;
+  if (!stored.claude && snapshot) snapshot = { ...snapshot, accounts: snapshot.accounts.filter(account => account.provider !== 'claude') };
   if (context?.surface === 'status') mode = preferences.sidebar;
   else if (initial) mode = preferences.panelDefault;
   showAllAccounts = false;
@@ -89,12 +90,13 @@ function errorCode(error: unknown): string {
 }
 
 function describeError(code: string): string {
-  const text = code === 'SIGN_IN_REQUIRED' || code === 'ACCOUNT_ID_MISSING' ? t.auth :
+  const text = code === 'CLAUDE_SIGN_IN_REQUIRED' ? t.claudeAuth :
+    code === 'SIGN_IN_REQUIRED' || code === 'ACCOUNT_ID_MISSING' ? t.auth :
     /PERMISSION|CAPABILITY|SERVICE_DISABLED|SERVICE_NOT|SERVICE_UNAVAILABLE/.test(code) || ['NOT_GRANTED', 'NO_SERVICE', 'DISABLED', 'DENIED'].includes(code) ? t.service :
     code === 'SQLITE_UNAVAILABLE' ? t.sqliteUnavailable : code === 'SQLITE_MISSING' ? t.sqlite : code.startsWith('DATABASE_') ? t.database :
     code === 'NOT_SUPPORTED' ? t.unsupported : code === 'ACCESS_DENIED' ? t.denied :
     code === 'RATE_LIMITED' ? t.limited : code === 'INVALID_RESPONSE' ? t.invalid :
-    code === 'CODEX_UNREACHABLE' ? t.unreachable : code === 'CREDIT_UNAVAILABLE' ? t.unavailable :
+    code === 'CODEX_UNREACHABLE' ? t.unreachable : code === 'CLAUDE_UNREACHABLE' ? t.claudeUnreachable : code === 'CREDIT_UNAVAILABLE' ? t.unavailable :
     code === 'REDEMPTION_UNKNOWN' || code === 'ALREADY_REQUESTED' ? t.uncertain : t.failed;
   // Only expose bounded machine codes, never upstream messages or response bodies.
   return `${text}${/^[A-Z0-9_]{1,80}$/.test(code) ? ` (${code})` : ''}`;
@@ -116,7 +118,8 @@ function parseSnapshot(value: unknown): Snapshot {
         if (state) credit.redemption = state;
       });
     }
-    return { id: item.id, label: item.label, active: item.active, error: item.error, availableCount: item.availableCount as number | null, credits };
+    return { id: item.id, label: item.label, active: item.active, error: item.error, availableCount: item.availableCount as number | null, credits,
+      ...(item.provider === 'claude' ? { provider: item.provider } : {}) };
   });
   return { fetchedAt: value.fetchedAt, accounts };
 }
@@ -132,15 +135,20 @@ async function refresh(force = false) {
   loading = true;
   render();
   try {
-    const response = await host.serviceRequest({ method: 'GET', path: '/accounts', ...(force ? { query: { refresh: '1' } } : {}) });
+    const query: Record<string, string> = {};
+    if (force) query.refresh = '1';
+    if (preferences.claude) query.claude = '1';
+    const response = await host.serviceRequest({ method: 'GET', path: '/accounts', ...(Object.keys(query).length ? { query } : {}) });
     const body: unknown = JSON.parse(response.body);
     if (response.status < 200 || response.status >= 300) throw { code: isRecord(body) && typeof body.error === 'string' ? body.error : 'REQUEST_FAILED' };
     snapshot = parseSnapshot(body);
-    for (const account of snapshot.accounts) if (!expanded.has(account.id)) expanded.set(account.id, account.active && !!availableCount(account));
+    for (const account of snapshot.accounts) if (!expanded.has(account.id)) {
+      expanded.set(account.id, (account.active || account.provider === 'claude') && !!availableCount(account));
+    }
     for (const account of snapshot.accounts) for (const credit of account.credits ?? []) {
       if (credit.redemption) blocked.delete(key(account, credit));
     }
-    if (!notice.startsWith(t.response) && !notice.startsWith(t.uncertain)) {
+    if (!notice.startsWith(t.response) && !notice.startsWith(t.uncertain) && !notice.startsWith(t.unavailable) && notice !== t.claudeDisabled) {
       notice = '';
       currentErrorCode = reportErrorCode(snapshot.accounts.find(account => account.error)?.error);
     }
@@ -169,6 +177,12 @@ async function redeem(account: AccountSnapshot, credit: Credit) {
   confirmation = null;
   render();
   try {
+    if (account.provider === 'claude' && !(await displayStorage()).claude) {
+      const { claude: _, ...display } = preferences;
+      preferences = display;
+      notice = t.claudeDisabled;
+      return;
+    }
     const response = await host.serviceRequest({ method: 'POST', path: '/redeem', body: JSON.stringify({ credentialID: account.id, creditID: credit.id, confirmed: true }) });
     const body: unknown = JSON.parse(response.body);
     if (response.status < 200 || response.status >= 300) {
@@ -179,7 +193,8 @@ async function redeem(account: AccountSnapshot, credit: Credit) {
     } else if (isRecord(body) && typeof body.code === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(body.code)) {
       blocked.set(target, 'requested');
       currentErrorCode = 'unknown';
-      notice = `${t.response}: ${body.code}. ${t.requested}`;
+      notice = account.provider === 'claude' && body.code === 'reset'
+        ? `${t.response}: ${t.claudeResetDone}` : `${t.response}: ${body.code}. ${t.requested}`;
       if (typeof body.windowsReset === 'number' && Number.isSafeInteger(body.windowsReset) && body.windowsReset >= 0) notice += ` ${t.windows}: ${body.windowsReset}.`;
     } else {
       blocked.set(target, 'unknown');
@@ -202,10 +217,15 @@ type Child = Node | string | null | undefined | false;
 type State = 'available' | 'pending' | 'unknown' | 'used' | 'expired' | 'unavailable';
 const RANK: Record<State, number> = { available: 0, pending: 1, unknown: 1, unavailable: 2, used: 3, expired: 3 };
 const GLYPH: Record<State, IconName> = { available: 'reset', pending: 'clock', unknown: 'help', used: 'check', expired: 'hourglass', unavailable: 'alert' };
-const typeLabel = (value: string) => value === 'codex_rate_limits' ? t.codexLimits : value.replaceAll('_', ' ');
-const title = (credit: Credit) => credit.title || typeLabel(credit.reset_type);
+const typeLabel = (value: string) => {
+  const claude = ({ claude_full: t.claudeFull, claude_fable: t.claudeFable, claude_session: t.claudeSession,
+    claude_weekly: t.claudeWeekly, claude_reset: t.claudeReset } as Record<string, string>)[value];
+  return value === 'codex_rate_limits' ? t.codexLimits : value.startsWith('claude_') && claude ? claude : value.replaceAll('_', ' ');
+};
+const title = (credit: Credit) => `${credit.title || typeLabel(credit.reset_type)}${(credit.quantity ?? 0) > 1 ? ` ×${credit.quantity}` : ''}`;
 const isAuthError = (account: AccountSnapshot) => /SIGN_IN|AUTH|TOKEN|401|ACCOUNT_ID_MISSING/.test(account.error ?? '');
-const unavailableHint = (account: AccountSnapshot) => `${t.accountUnavailable} · ${isAuthError(account) ? t.auth : t.creditsUnavailable}`;
+const unavailableHint = (account: AccountSnapshot) => `${t.accountUnavailable} · ${isAuthError(account) ?
+  account.provider === 'claude' ? t.claudeAuth : t.auth : t.creditsUnavailable}`;
 const daysLeft = (credit: Credit) => credit.expires_at ? Math.max(0, Math.floor((Date.parse(credit.expires_at) - Date.now()) / 86_400_000)) : null;
 const daysText = (left: number) => `${left < 1 ? '<1' : left}${t.dayUnit}`;
 const expiryHint = (left: number) => left < 1 ? t.expiresToday : `${t.expiresIn} ${left} ${t.days}`;
@@ -268,11 +288,12 @@ function accountHeader(account: AccountSnapshot, showBadge: boolean, collapsible
   const shown = expanded.get(account.id) ?? false;
   const live = account.active && h('span', 'live', h('span', 'sr', t.active));
   if (live) live.title = t.selectedAccount;
-  const children = [h('span', 'avatar', icon('user')), h('span', 'acct-name', account.label), live, showBadge && badge(account)];
+  const label = account.provider === 'claude' && !account.error ? `Claude · ${account.label}` : account.label;
+  const children = [h('span', 'avatar', icon('user')), h('span', 'acct-name', label), live, showBadge && badge(account)];
   const header = collapsible ? toggle('acct-toggle', shown, `account:${account.id}`, () => {
     if (confirmation?.account.id !== account.id) expanded.set(account.id, !shown);
   }, icon('chevron'), ...children) : h('div', 'acct-header', ...children);
-  header.title = account.error ? unavailableHint(account) : account.label;
+  header.title = account.error ? unavailableHint(account) : label;
   return header;
 }
 function accountNote(account: AccountSnapshot) {
@@ -322,7 +343,8 @@ function details(credit: Credit, withDescription: boolean) {
 function confirmBox(account: AccountSnapshot, credit: Credit) {
   const actions = h('div', 'confirm-actions');
   const box = h('div', 'confirm confirmation', h('p', 'confirm-title', icon('reset'), t.confirming),
-    h('p', 'confirm-sub', `${account.label} — ${title(credit)}`), h('p', 'confirm-sub', t.warning), actions);
+    h('p', 'confirm-sub', `${account.label} — ${title(credit)}`), h('p', 'confirm-sub', t.warning),
+    account.provider === 'claude' && credit.reset_type === 'claude_fable' && h('p', 'confirm-sub', t.claudeFableEffect), actions);
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', t.confirming);
   button(actions, { label: t.cancel, variant: 'outline', onClick: cancelConfirmation }, 'cancel');
@@ -439,10 +461,25 @@ function panelControls() {
   limit.oninput = () => limit.setCustomValidity('');
   const offlineLabel = h('label', '', t.showUnavailable); offlineLabel.htmlFor = offline.id;
   const limitLabel = h('label', '', t.accountsShown); limitLabel.htmlFor = limit.id;
+  const claude = h('input');
+  claude.type = 'checkbox'; claude.id = 'claude-resets'; claude.dataset.focus = claude.id;
+  claude.checked = preferences.claude === true;
+  claude.disabled = loading || !!confirmation || !!pending;
+  claude.setAttribute('aria-describedby', 'claude-resets-note');
+  claude.onchange = () => {
+    const { claude: _, ...display } = preferences;
+    savePreferences(claude.checked ? { ...display, claude: true } : display);
+    notice = '';
+    if (!claude.checked && snapshot) snapshot = { ...snapshot, accounts: snapshot.accounts.filter(account => account.provider !== 'claude') };
+    void refresh(true);
+  };
+  const claudeLabel = h('label', '', t.claudeEnable); claudeLabel.htmlFor = claude.id;
+  const claudeNote = h('p', 'footnote', t.claudeEnableNote); claudeNote.id = 'claude-resets-note';
   const settings = h('div', 'settings',
     displayField('sidebar-display', t.sidebarView, preferences.sidebar, sidebar => savePreferences({ ...preferences, sidebar })),
     displayField('panel-default-display', t.panelDefault, preferences.panelDefault, panelDefault => savePreferences({ ...preferences, panelDefault })),
-    h('div', 'settings-field', limitLabel, limit), h('div', 'settings-field', offlineLabel, offline));
+    h('div', 'settings-field', limitLabel, limit), h('div', 'settings-field', offlineLabel, offline),
+    h('div', 'settings-field', claudeLabel, claude), claudeNote);
   settings.id = 'display-settings'; settings.hidden = !settingsOpen;
   const modes = h('div', 'display-modes'); modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', t.display);
   for (const view of VIEWS) {
@@ -524,7 +561,6 @@ function render() {
   buttons.forEach(handle => handle.dispose()); buttons = [];
   const status = context?.surface === 'status';
   const view = h('div', `cr mode-${mode}`, !status && panelControls());
-  root.setAttribute('aria-label', t.title);
   if (notice) {
     const message = h('p', 'notice', icon('alert'), notice);
     message.setAttribute('role', 'status'); message.tabIndex = -1; message.dataset.focus = 'notice'; view.append(message);

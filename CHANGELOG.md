@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-11-30
+
+- Rename the panel and Work Status section to **claudex-reset**. The installation
+  URL and extension ID stay the same.
+- Enable experimental Claude resets in the panel settings to read tickets for
+  the default local Claude Code profile and confirm their use in OpenChamber.
+  The service checks the selected account and offer before sending the request.
+- Claude endpoints are private. Consumption is tested with synthetic data only;
+  no real Claude reset has been used to verify this release.
+
 ## 0.1.1 — 2026-11-16
 
 - Use integrated SQLite instead of requiring an external `sqlite3` executable.
