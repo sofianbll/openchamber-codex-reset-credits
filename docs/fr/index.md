@@ -1,8 +1,8 @@
 ---
 layout: home
 markdownStyles: false
-title: Vos resets Codex, au même endroit
-description: Consultez et utilisez les crédits de réinitialisation des comptes ChatGPT connectés dans OpenCode, depuis OpenChamber.
+title: Vos resets Codex et Claude
+description: Consultez et utilisez vos crédits de réinitialisation Codex et Claude dans OpenChamber.
 ---
 
 <ResetsLanding />

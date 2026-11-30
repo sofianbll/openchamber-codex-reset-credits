@@ -1,7 +1,7 @@
 {
   "name": "openchamber-codex-reset-credits",
-  "version": "0.1.1",
-  "description": "View and redeem Codex reset credits for the ChatGPT accounts already connected in OpenCode.",
+  "version": "0.2.0",
+  "description": "View and redeem Codex and Claude reset credits in OpenChamber.",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -11,13 +11,13 @@
     "contributes": {
       "panel": {
         "id": "codex-reset-credits",
-        "name": "Codex resets",
+        "name": "claudex-reset",
         "icon": "refresh",
         "entry": "panel/index.html"
       },
       "statusSection": {
         "entry": "panel/index.html",
-        "title": "Codex resets",
+        "title": "claudex-reset",
         "height": 180,
         "defaultExpanded": true
       },

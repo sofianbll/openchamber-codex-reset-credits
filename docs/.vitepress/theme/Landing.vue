@@ -6,8 +6,8 @@ const { lang } = useData();
 const french = computed(() => lang.value === 'fr');
 const link = (page) => withBase(`${french.value ? '/fr' : ''}/${page}.html`);
 const text = computed(() => french.value ? {
-  title: 'Vos resets Codex, au même endroit.',
-  intro: 'Consultez les crédits des comptes ChatGPT déjà connectés dans OpenCode. Gardez-les à portée de main dans OpenChamber, sans changer de compte.',
+  title: 'Vos resets Codex et Claude.',
+  intro: 'Retrouvez vos tickets Codex et Claude dans OpenChamber. La prise en charge du profil Claude Code local est expérimentale et s’active dans le panneau.',
   install: 'Installer l’extension', usage: 'Lire le guide',
   alt: 'Panneau Codex resets en vue Compact avec des comptes et crédits fictifs',
   sidebarAlt: 'Section Work Status en vue Mini avec des comptes fictifs et les icônes d’action',
@@ -17,11 +17,11 @@ const text = computed(() => french.value ? {
     ['Votre confirmation', 'Un crédit, un compte, une confirmation. Rien n’est consommé automatiquement.', 'usage'],
     ['Des limites claires', 'Les jetons restent dans le service. Un résultat incertain bloque une nouvelle tentative.', 'privacy'],
   ],
-  requirement: 'OpenChamber 2.5.0+, OpenCode 2 avec comptes ChatGPT OAuth et sqlite3 sur l’hôte.',
-  note: 'Extension communautaire indépendante. API ChatGPT interne, susceptible de changer.',
+  requirement: 'OpenChamber 2.5.0+. Pour Codex : OpenCode 2, compte ChatGPT OAuth et SQLite intégré à l’hôte.',
+  note: 'Extension communautaire indépendante. Les API internes des fournisseurs peuvent changer.',
 } : {
-  title: 'Your Codex resets, together.',
-  intro: 'See the credits of the ChatGPT accounts already connected in OpenCode. Keep them close in OpenChamber, without switching accounts.',
+  title: 'Your Codex and Claude resets.',
+  intro: 'Keep your Codex and Claude tickets in OpenChamber. Experimental support for the local Claude Code profile is opt-in.',
   install: 'Install the extension', usage: 'Read the guide',
   alt: 'Codex resets panel in Compact view with fictional accounts and credits',
   sidebarAlt: 'Work Status section in Mini view with fictional accounts and compact action icons',
@@ -31,8 +31,8 @@ const text = computed(() => french.value ? {
     ['Your confirmation', 'One credit, one account, one confirmation. Nothing is consumed automatically.', 'usage'],
     ['Clear boundaries', 'Tokens stay in the service. An uncertain result blocks another attempt.', 'privacy'],
   ],
-  requirement: 'OpenChamber 2.5.0+, OpenCode 2 with ChatGPT OAuth accounts, and sqlite3 on the host.',
-  note: 'Independent community extension. Uses an internal ChatGPT API that may change.',
+  requirement: 'OpenChamber 2.5.0+. For Codex: OpenCode 2, ChatGPT OAuth, and built-in SQLite on the host.',
+  note: 'Independent community extension. The providers’ internal APIs can change.',
 });
 </script>
 

@@ -25,9 +25,9 @@ schema are supported. Remote OpenCode servers and custom paths are not supported
    ```
 
 3. Review and allow the **host service**, then
-   enable **Codex resets**. The service reads access tokens and contacts ChatGPT
-   with your account’s access; [review the boundaries](privacy.md).
-4. Open **Codex resets** in the rail or **Work Status**. Use Work Status’s section
+   enable **claudex-reset**. The service uses account access tokens to contact
+   providers; [review the boundaries](privacy.md).
+4. Open **claudex-reset** in the rail or **Work Status**. Use Work Status’s section
    controls to show, hide or reorder it.
 
 Compiled entries are included: no Bun, dependency installation or build is needed.
@@ -35,11 +35,11 @@ Git must be available to OpenChamber for URL installs. The service is **not an O
 
 ## Updates & fixed versions
 
-Use the extension update controls in **Settings → Extensions**. To pin the 0.1.1
+Use the extension update controls in **Settings → Extensions**. To pin the 0.2.0
 release once published, use:
 
 ```text
-https://github.com/sofianbll/openchamber-codex-reset-credits#v0.1.1
+https://github.com/sofianbll/openchamber-codex-reset-credits#v0.2.0
 ```
 
 A pinned tag stays on that version. The unpinned URL follows the default branch.

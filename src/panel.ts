@@ -561,7 +561,6 @@ function render() {
   buttons.forEach(handle => handle.dispose()); buttons = [];
   const status = context?.surface === 'status';
   const view = h('div', `cr mode-${mode}`, !status && panelControls());
-  root.setAttribute('aria-label', preferences.claude ? t.combinedTitle : t.title);
   if (notice) {
     const message = h('p', 'notice', icon('alert'), notice);
     message.setAttribute('role', 'status'); message.tabIndex = -1; message.dataset.focus = 'notice'; view.append(message);
