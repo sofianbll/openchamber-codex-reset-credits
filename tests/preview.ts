@@ -32,6 +32,13 @@ const fixtures: Record<string, Snapshot> = {
 fixtures.multi = { fetchedAt: fixtures.confirm!.fetchedAt, accounts: [
   ...fixtures.confirm!.accounts, ...fixtures.errors!.accounts.map((account) => ({ ...account, active: false })),
 ] };
+fixtures.claude = { fetchedAt: fixtures.confirm!.fetchedAt, accounts: [
+  ...fixtures.confirm!.accounts,
+  { id: 'claude:synthetic', label: 'demo@example.test', provider: 'claude', active: false, availableCount: 2, error: null, credits: [
+    { ...credit, id: 'full:1', reset_type: 'claude_full', title: null, description: null, quantity: 1 },
+    { ...credit, id: 'fable:1', reset_type: 'claude_fable', status: 'unavailable', title: null, description: null, quantity: 1 },
+  ] },
+] };
 // Same fields and wording as the live Codex answer; IDs and dates are synthetic.
 const fullReset = { ...credit, title: 'Full reset', reset_type: 'codex_rate_limits',
   description: "Thanks for using Codex! You've been granted one free rate limit reset." };
@@ -83,7 +90,7 @@ function preview(url: URL) {
   <body><nav>Synthetic data only <button id="theme">Host ready/theme update</button><button id="check">Check rendered UI</button><button id="exercise">Test confirmation flow</button><output id="result"></output></nav>
   <iframe title="Synthetic extension" src="/panel/index.html"></iframe><script>
   const frame = document.querySelector('iframe');
-  const fixture = ${JSON.stringify(fixture)};
+    const fixture = ${JSON.stringify(fixture)};
   const storage = new Map([['display', {sidebar:${JSON.stringify(url.searchParams.get('sidebar') ?? 'mini')},panelDefault:${JSON.stringify(panelDefault)},showUnavailable:${visibility.offline},limit:${JSON.stringify(visibility.limit)}}]]);
   let requests = 0;
   const payload = {
@@ -128,9 +135,15 @@ function preview(url: URL) {
       if(message.payload.method === 'POST') {
         requests++;
         const uncertain = ${JSON.stringify(url.searchParams.get('result') === 'unknown')};
-        for(const account of fixture.accounts) for(const credit of account.credits ?? []) credit.redemption = uncertain ? 'unknown' : 'requested';
-        send({type:'result', id:message.id, ok:true, payload:{status:uncertain?409:200, body:JSON.stringify(uncertain?{error:'REDEMPTION_UNKNOWN'}:{code:'synthetic_unverified_code',windowsReset:2})}});
-      } else send({type:'result', id:message.id, ok:true, payload:{status:200,body:JSON.stringify(fixture)}});
+        const {credentialID, creditID} = JSON.parse(message.payload.body);
+        const account = fixture.accounts.find(account => account.id === credentialID);
+        const ticket = account?.credits?.find(credit => credit.id === creditID);
+        if(ticket) ticket.redemption = uncertain ? 'unknown' : 'requested';
+        send({type:'result', id:message.id, ok:true, payload:{status:uncertain?409:200, body:JSON.stringify(uncertain?{error:'REDEMPTION_UNKNOWN'}:account?.provider === 'claude'?{code:'reset',windowsReset:null}:{code:'synthetic_unverified_code',windowsReset:2})}});
+      } else {
+        const accounts = fixture.accounts.filter(account => account.provider !== 'claude' || message.payload.query?.claude === '1');
+        send({type:'result', id:message.id, ok:true, payload:{status:200,body:JSON.stringify({...fixture,accounts})}});
+      }
     } else send({type:'result',id:message.id,ok:true});
   });
   // ?click=<selector> (repeatable) replays clicks inside the frame, for screenshots.

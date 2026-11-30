@@ -61,6 +61,21 @@ them, but does not establish that consumption failed. [Safety details](privacy.m
 **Refresh** re-reads accounts and credits, bypassing the normal cache (up to 30
 seconds). An account sign-in failure is shown as an error, never as zero credits.
 
+## Claude resets
+
+Sign in to Claude Code on the machine that runs the OpenChamber service. In
+**Codex resets → gear**, turn on **Enable Claude resets**. It uses the default
+Claude Code profile. Check the email shown before selecting **Use → Confirm
+consumption** in the extension.
+
+A ticket can remain in stock even when Claude does not let you use it right now.
+A Fable reset restores the weekly usage spent on Fable and refills the five-hour
+window if your plan has one. If the result is uncertain, check the selected
+account’s [Claude usage](https://claude.ai/settings/usage?highlight=resets).
+
+This opt-in feature uses an undocumented Anthropic API. It can stop working and
+has not been verified by consuming a real Claude ticket.
+
 ## Report a bug
 
 In the full panel, **Report a bug** opens the public GitHub template for you to

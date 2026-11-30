@@ -2,17 +2,20 @@ import { canRedeem, isRecord, type AccountSnapshot } from './contracts.ts';
 
 export const VIEWS = ['compact', 'tickets', 'mini'] as const;
 export type View = typeof VIEWS[number];
-export type DisplayPreferences = { sidebar: View; panelDefault: View; showUnavailable: boolean; limit: number | null };
+export type DisplayPreferences = { sidebar: View; panelDefault: View; showUnavailable: boolean; limit: number | null; claude?: boolean };
 export const defaultPreferences = (): DisplayPreferences => ({ sidebar: 'mini', panelDefault: 'compact', showUnavailable: false, limit: null });
 
 export function parsePreferences(value: unknown): DisplayPreferences {
   if (!isRecord(value) || !VIEWS.includes(value.sidebar as View) || !VIEWS.includes(value.panelDefault as View) ||
     typeof value.showUnavailable !== 'boolean' || !(value.limit === null || Number.isSafeInteger(value.limit) && Number(value.limit) > 0)) return defaultPreferences();
-  return { sidebar: value.sidebar as View, panelDefault: value.panelDefault as View, showUnavailable: value.showUnavailable, limit: value.limit as number | null };
+  return { sidebar: value.sidebar as View, panelDefault: value.panelDefault as View, showUnavailable: value.showUnavailable, limit: value.limit as number | null,
+    ...(value.claude === true ? { claude: true } : {}) };
 }
 
 export function availableCount(account: AccountSnapshot, now = Date.now()): number | null {
   if (account.error || account.availableCount === null || account.credits === null) return null;
+  if (account.provider === 'claude') return account.credits.reduce((count, credit) =>
+    count + (credit.expires_at && Date.parse(credit.expires_at) <= now ? 0 : credit.quantity ?? 0), 0);
   return account.credits.filter(credit => canRedeem(credit, now)).length;
 }
 

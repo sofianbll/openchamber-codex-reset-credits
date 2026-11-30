@@ -29,6 +29,17 @@ service ; le panneau reçoit les libellés/identifiants de comptes, métadonnée
 crédits et codes d’erreur fixes. Les corps d’erreur distants et diagnostics SQLite
 ne sont ni transmis ni journalisés.
 
+## Accès Claude facultatif
+
+Après activation dans le panneau, le service lit le profil Claude Code par défaut
+dans le Trousseau macOS, ou dans `~/.claude/.credentials.json` si l’entrée est
+absente ou sur une autre plateforme. Le jeton d’accès reste dans le service et
+n’est envoyé qu’à `https://api.anthropic.com`, sans redirection. Aucun cookie de
+navigateur ni renouvellement de connexion. Le service vérifie le compte et
+l’organisation auprès de Claude, puis relit le ticket avant la consommation
+confirmée. Un résultat incertain bloque l’offre dans le service en cours. Les API
+privées d’Anthropic peuvent changer.
+
 ## Ce qui n’arrive jamais
 
 Aucune écriture en base, sélection de compte, connexion automatique, actualisation

@@ -34,6 +34,14 @@ const en = {
   unsupported: 'Reset credits are not supported for this account.', limited: 'Too many requests. Wait before refreshing.',
   denied: 'This account cannot access reset credits.', invalid: 'The service returned an unexpected response.',
   unreachable: 'Codex could not be reached. Refresh to try again.', expired: 'Expired',
+  combinedTitle: 'Codex and Claude resets', claudeEnable: 'Enable Claude resets',
+  claudeEnableNote: 'Uses the default local Claude Code login with Anthropic’s private API. Experimental; it can stop working.',
+  claudeAuth: 'Sign in to the default Claude Code profile, then refresh.',
+  claudeUnreachable: 'Claude could not be reached. Refresh to try again.',
+  claudeDisabled: 'Claude resets are disabled in the panel settings.',
+  claudeFull: 'Full Claude reset', claudeFable: 'Fable reset', claudeSession: 'Claude 5-hour reset',
+  claudeWeekly: 'Claude weekly reset', claudeReset: 'Claude reset', claudeResetDone: 'Claude confirmed the reset.',
+  claudeFableEffect: 'Restores the weekly usage spent on Fable and refills the 5-hour window if your plan has one.',
 };
 
 const fr: typeof en = {
@@ -72,6 +80,14 @@ const fr: typeof en = {
   unsupported: 'Les crédits de réinitialisation ne sont pas pris en charge pour ce compte.', limited: 'Trop de demandes. Patientez avant d’actualiser.',
   denied: 'Ce compte ne peut pas accéder aux crédits de réinitialisation.', invalid: 'Le service a renvoyé une réponse inattendue.',
   unreachable: 'Codex est injoignable. Actualisez pour réessayer.', expired: 'Expiré',
+  combinedTitle: 'Resets Codex et Claude', claudeEnable: 'Activer les resets Claude',
+  claudeEnableNote: 'Utilise la connexion locale par défaut de Claude Code et l’API privée d’Anthropic. Expérimental : peut cesser de fonctionner.',
+  claudeAuth: 'Connectez-vous au profil par défaut de Claude Code, puis actualisez.',
+  claudeUnreachable: 'Claude est injoignable. Actualisez pour réessayer.',
+  claudeDisabled: 'Les resets Claude sont désactivés dans les réglages du panneau.',
+  claudeFull: 'Reset complet Claude', claudeFable: 'Reset Fable', claudeSession: 'Reset Claude 5 h',
+  claudeWeekly: 'Reset hebdomadaire Claude', claudeReset: 'Reset Claude', claudeResetDone: 'Claude a confirmé le reset.',
+  claudeFableEffect: 'Rend l’usage hebdomadaire dépensé sur Fable et recharge la fenêtre de 5 h si votre forfait en a une.',
 };
 
 export const messages = (locale: string): typeof en => locale.toLowerCase().startsWith('fr') ? fr : en;

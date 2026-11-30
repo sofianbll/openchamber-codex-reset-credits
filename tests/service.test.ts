@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { createCreditsService } from '../src/service/credits.ts';
 import { createServiceServer } from '../src/service/server.ts';
 import type { Account } from '../src/service/accounts.ts';
+import { readClaudeAccount } from '../src/service/claude.ts';
 
 const backend = 'https://chatgpt.com/backend-api/wham/rate-limit-reset-credits';
 const now = Date.parse('2026-10-28T12:00:00Z');
@@ -198,6 +199,99 @@ describe('credit service', () => {
     const result = await service.list();
     expect(calls.filter(({ init }) => init.method === 'GET')).toHaveLength(3);
     expect(result.accounts[0]?.credits?.[0]?.redemption).toBe('requested');
+  });
+});
+
+describe('Claude resets', () => {
+  const org = '88b3bade-3db7-4d10-9c88-990545391201';
+  const account: Account = { id: 'claude:synthetic', label: 'Synthetic Claude', active: false, provider: 'claude',
+    accountID: 'synthetic-physical', organizationID: org, access: 'synthetic-claude-secret' };
+  const grant = { id: 'grant', type: 'full', resets_left: 2, paused: false, usable_now: true, use_requires_limit: false,
+    ends_at: '2027-01-01T10:00:00Z', clears: ['five_hour', 'seven_day'], blocking: [] };
+  const usage = (...grants: object[]) => json({ cedar_ember: { eligible: true, grants } });
+  const select = (count = 2) => ({ credentialID: account.id, creditID: `grant:${count}`, confirmed: true });
+
+  test('binds the default Claude login to a verified account and organization; no refresh token leaves the reader', async () => {
+    let calls = 0;
+    const fetchProfile = (async (url: string, init: RequestInit) => {
+      calls++;
+      expect(url).toBe('https://api.anthropic.com/api/oauth/profile');
+      expect(new Headers(init.headers).get('authorization')).toBe(`Bearer ${account.access}`);
+      return json({ account: { uuid: org, email: 'synthetic@example.test' }, organization: { uuid: org } });
+    }) as typeof fetch;
+    const oauth = { accessToken: account.access, refreshToken: 'never-forward', scopes: ['user:profile'], expiresAt: Date.now() + 60_000 };
+    const found = await readClaudeAccount(fetchProfile, async () => ({ claudeAiOauth: oauth }));
+    expect(found).toMatchObject({ provider: 'claude', id: `claude:${org}:${org}`, label: 'synthetic@example.test', organizationID: org });
+    expect(JSON.stringify(found)).not.toContain('never-forward');
+    const expired = await readClaudeAccount(fetchProfile, async () => ({ claudeAiOauth: { ...oauth, expiresAt: 0 } }));
+    expect(expired.error).toBe('CLAUDE_SIGN_IN_REQUIRED');
+    expect(calls).toBe(1);
+  });
+
+  test('lists both providers through the authenticated route only after opt-in; redeems two units of a grant separately', async () => {
+    let left = 2;
+    const codex = setup(() => json(payload()));
+    const claude = setup(({ init, url }) => {
+      expect(init.redirect).toBe('error');
+      expect(new Headers(init.headers).get('authorization')).toBe(`Bearer ${account.access}`);
+      if (init.method === 'GET') {
+        expect(url).toBe('https://api.anthropic.com/api/oauth/usage?cedar_ember=1&skip_spend=1');
+        return usage({ ...grant, resets_left: left }, { ...grant, id: 'fable', resets_left: 1, gives_back_weekly: true, usable_now: false });
+      }
+      expect(url).toBe(`https://api.anthropic.com/api/organizations/${org}/reset_rate_limits`);
+      expect(JSON.parse(String(init.body))).toEqual({ program: 'cedar_ember', grant_id: 'grant', request_id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
+      left--;
+      return json({ result: 'reset', resets_left: left });
+    }, [account]);
+    const server = createServiceServer('test-token', codex.service, claude.service);
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as { port: number };
+    const call = (path: string, body?: unknown) => fetch(`http://127.0.0.1:${port}${path}`, {
+      headers: { Authorization: 'Bearer test-token', 'Content-Type': 'application/json' },
+      ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
+    });
+    try {
+      expect((await (await call('/accounts')).json()).accounts).toHaveLength(2);
+      expect(claude.calls).toHaveLength(0);
+      const combined = await (await call('/accounts?claude=1')).json();
+      expect(combined.accounts).toHaveLength(3);
+      expect(JSON.stringify(combined)).not.toContain('secret');
+      expect(combined.accounts[2].credits).toMatchObject([
+        { id: 'grant:2', reset_type: 'claude_full', status: 'available', quantity: 2 },
+        { id: 'fable:1', reset_type: 'claude_fable', status: 'unavailable', quantity: 1 },
+      ]);
+      expect((await call('/redeem', { ...select(), creditID: 'fable:1' })).status).toBe(409);
+      expect(await (await call('/redeem', select())).json()).toEqual({ code: 'reset', windowsReset: null });
+      expect(await (await call('/redeem', select())).json()).toEqual({ error: 'ALREADY_REQUESTED' });
+      expect(await (await call('/redeem', select(1))).json()).toEqual({ code: 'reset', windowsReset: null });
+      expect(claude.calls.filter(({ init }) => init.method === 'POST')).toHaveLength(2);
+      expect(codex.calls.every(({ init }) => init.method === 'GET')).toBe(true);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
+  });
+
+  test('unknown outcomes block the entire grant, and a switched account cannot redeem a stale confirmation', async () => {
+    let left = 2;
+    const { service, calls } = setup(({ init }) => init.method === 'GET' ? usage({ ...grant, resets_left: left }) :
+      json({ result: 'unavailable' }), [account]);
+    await expect(service.redeem(select())).rejects.toMatchObject({ code: 'REDEMPTION_UNKNOWN' });
+    left = 1;
+    expect((await service.list(true)).accounts[0]?.credits?.[0]?.redemption).toBe('unknown');
+    await expect(service.redeem(select(1))).rejects.toMatchObject({ code: 'ALREADY_REQUESTED' });
+    await expect(service.redeem({ ...select(1), credentialID: 'claude:previous-profile' })).rejects.toMatchObject({ code: 'ACCOUNT_NOT_FOUND' });
+    expect(calls.filter(({ init }) => init.method === 'POST')).toHaveLength(1);
+  });
+
+  test('does not send if the offer needs a limit, is expired, or its data is absent', async () => {
+    const { service, calls } = setup(() => usage({ ...grant, use_requires_limit: true }), [account]);
+    await expect(service.redeem(select())).rejects.toMatchObject({ code: 'CREDIT_UNAVAILABLE' });
+    const expired = setup(() => usage({ ...grant, ends_at: new Date(now).toISOString() }), [account]);
+    await expect(expired.service.redeem(select())).rejects.toMatchObject({ code: 'CREDIT_UNAVAILABLE' });
+    const missing = setup(() => json({}), [account]);
+    expect((await missing.service.list()).accounts[0]).toMatchObject({ availableCount: null, error: 'NOT_SUPPORTED' });
+    expect([...calls, ...expired.calls, ...missing.calls].every(({ init }) => init.method === 'GET')).toBe(true);
   });
 });
 

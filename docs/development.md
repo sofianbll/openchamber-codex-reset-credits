@@ -56,3 +56,11 @@ mobile hosting are outside scope. No live credit consumption has been verified.
 For small fixes, send a pull request; discuss larger changes in an issue first.
 See [Contributing on GitHub](https://github.com/sofianbll/openchamber-codex-reset-credits/blob/main/CONTRIBUTING.md).
 Do not include credentials or private account data in fixtures, logs or screenshots.
+## Claude reset contract
+
+The experimental connector follows the bundled client behavior observed in Claude
+Code 2.1.330 and Claude Desktop 4.4212.0. The CLI reads `cedar_ember` from OAuth
+usage and posts the offer and request IDs to the organization reset endpoint.
+Stock and immediate usability are separate. A confirmed reset, a known refusal
+and an unknown outcome have different UI states. The service and Chromium tests
+use synthetic accounts and exercise the same confirmation flow as Codex.

@@ -4,7 +4,10 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { Failure, isRecord } from '../contracts.ts';
 
-export type Account = { id: string; label: string; active: boolean; access: string; accountID: string | null };
+export type Account = {
+  id: string; label: string; active: boolean; access: string; accountID: string | null;
+  provider?: 'claude'; organizationID?: string; error?: string;
+};
 
 const exec = promisify(execFile);
 type Execute = (file: string, args: string[], options: ExecFileOptionsWithStringEncoding) => Promise<{ stdout: string }>;

@@ -9,6 +9,10 @@
 A rail panel and a small **Work Status** section for the ChatGPT accounts already
 connected in OpenCode. No account switching, extra sign-in or automatic redemption.
 
+**Experimental Claude support:** enable **Claude resets** in the panel’s gear to
+show tickets from the default local Claude Code profile. Use and confirm a ticket
+inside the extension, just as for Codex. [Setup and limitations](docs/usage.md#claude-resets).
+
 [Website](https://sofianbll.github.io/openchamber-codex-reset-credits/) ·
 [Install](docs/installation.md) · [Usage](docs/usage.md) ·
 [Français](https://sofianbll.github.io/openchamber-codex-reset-credits/fr/)

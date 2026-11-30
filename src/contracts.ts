@@ -8,6 +8,7 @@ export type Credit = {
   description: string | null;
   granted_at: string | null;
   expires_at: string | null;
+  quantity?: number;
   redemption?: RedemptionState;
 };
 
@@ -15,6 +16,7 @@ export type AccountSnapshot = {
   id: string;
   label: string;
   active: boolean;
+  provider?: 'claude';
   credits: Credit[] | null;
   availableCount: number | null;
   error: string | null;
@@ -55,11 +57,13 @@ export function parseCredits(payload: unknown): { credits: Credit[]; availableCo
     if (!isRecord(credit) || typeof credit.id !== 'string' || !credit.id || credit.id.length > 500 ||
         typeof credit.status !== 'string' || !credit.status || typeof credit.reset_type !== 'string' || !credit.reset_type ||
         seen.has(credit.id)) throw new Failure('INVALID_RESPONSE');
+    if (credit.quantity !== undefined && (!Number.isSafeInteger(credit.quantity) || Number(credit.quantity) < 0)) throw new Failure('INVALID_RESPONSE');
     seen.add(credit.id);
     return {
       id: credit.id, status: credit.status, reset_type: credit.reset_type,
       title: nullableText(credit.title), description: nullableText(credit.description),
       granted_at: date(credit.granted_at), expires_at: date(credit.expires_at),
+      ...(typeof credit.quantity === 'number' ? { quantity: credit.quantity } : {}),
     };
   });
   return { credits, availableCount: Number(payload.available_count) };

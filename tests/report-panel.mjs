@@ -126,8 +126,27 @@ try {
     assert.equal(await frame.locator('[data-focus^="redeem:"]').isDisabled(), true);
     assert.equal(await page.evaluate(() => window.serviceCalls.filter(call => call.method === 'POST').length), 1);
   }
+  await page.goto(`${base}?fixture=claude&width=260&locale=fr&theme=dark`);
+  await frame.getByRole('button', { name: 'Réglages d’affichage' }).click();
+  assert.equal(await frame.getByText('Claude · demo@example.test').count(), 0);
+  await frame.getByRole('checkbox', { name: 'Activer les resets Claude' }).check();
+  await frame.getByText('Claude · demo@example.test', { exact: true }).waitFor();
+  await frame.getByRole('button', { name: 'Fermer les réglages' }).click();
+  const claudeAccount = frame.locator('.acct').filter({ hasText: 'Claude · demo@example.test' });
+  assert.equal(await claudeAccount.locator('.badge').textContent(), '2 disponible(s)');
+  assert.equal(await claudeAccount.getByRole('button', { name: 'Reset Fable · Indisponible', exact: true }).isDisabled(), true);
+  await claudeAccount.getByRole('button', { name: 'Utiliser Reset complet Claude sur demo@example.test', exact: true }).click();
+  await claudeAccount.getByText('demo@example.test — Reset complet Claude', { exact: true }).waitFor();
+  assert.equal(await frame.locator('[data-focus="cancel"]').evaluate(el => el === el.ownerDocument.activeElement), true);
+  assert.equal(await page.evaluate(() => window.serviceCalls.some(call => call.method === 'POST')), false);
+  assert.equal(await frame.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  await page.screenshot({ path: join(artifacts, 'claude-confirmation-fr-dark.png') });
+  await claudeAccount.getByRole('button', { name: 'Confirmer la consommation', exact: true }).click();
+  await frame.getByText('Réponse du service: Claude a confirmé le reset.', { exact: true }).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.serviceCalls.filter(call => call.method === 'POST').map(call => JSON.parse(call.body))),
+    [{ credentialID: 'claude:synthetic', creditID: 'full:1', confirmed: true }]);
   assert.deepEqual(errors, []);
-  console.log(`PASS: report panel, service denial, exact URL/copy, manual fallbacks, privacy, EN/FR, narrow layout, settings and consumption guards. Screenshots: ${artifacts}`);
+  console.log(`PASS: report panel, service denial, exact URL/copy, manual fallbacks, privacy, EN/FR, narrow layout, settings and Codex/Claude consumption guards. Screenshots: ${artifacts}`);
 } finally {
   await browser.close();
 }

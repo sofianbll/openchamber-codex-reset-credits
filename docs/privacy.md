@@ -26,6 +26,21 @@ The HTTPS origin is fixed and redirects are rejected. Tokens stay in the service
 the panel receives account labels/IDs, credit metadata and fixed error codes.
 Upstream error bodies and SQLite diagnostics are not forwarded or logged.
 
+## Optional Claude access
+
+Only when enabled in the panel, the service reads the default Claude Code login
+from the macOS Keychain (or `~/.claude/.credentials.json` if the entry is missing;
+the file is also used on other platforms). It does not use or renew the refresh
+token and never reads browser cookies. The access token goes only to the fixed
+`https://api.anthropic.com` origin, with redirects refused. The service checks
+the account and organization against Claude’s profile response and revalidates
+the offer before sending a confirmed reset. The panel receives the account label,
+identifiers, ticket metadata and fixed error codes, never the token.
+
+An unrecognized reset response blocks another attempt for the same Claude offer
+in the running service, even if its reported quantity changes. Anthropic’s
+endpoints are private and can change.
+
 ## What never happens
 
 No database writes, account switching, automatic sign-in, token refresh, automatic
