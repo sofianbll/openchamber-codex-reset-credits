@@ -42,6 +42,6 @@ ne les masquent pas dans le panneau complet.
 n’expire jamais. Seuls les crédits disponibles, non expirés et sans tentative
 précédente peuvent être confirmés.
 
-Pour obtenir de l’aide, [ouvrez une issue](https://github.com/sofianbll/openchamber-codex-reset-credits/issues)
+Pour obtenir de l’aide, [ouvrez une issue](https://github.com/sofianbll/openchamber-dex-reset/issues)
 avec les versions, le code d’erreur fixe et les étapes. Ne joignez jamais de jetons,
 base d’identifiants ou informations privées de compte.

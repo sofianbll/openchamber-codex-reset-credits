@@ -27,13 +27,13 @@ reload after source changes; disable and re-enable after service changes. Users
 install ready-to-run `panel/` and `service/` entries, not TypeScript source.
 
 ```sh
-bun run package /absolute/path/to/new/openchamber-codex-reset-credits-0.2.1
+bun run package /absolute/path/to/new/openchamber-dex-reset-0.2.1
 bun run docs:dev
 bun run docs:build
 ```
 
 The docs use VitePress 1.6.4, with English and French pages, local search and base
-`/openchamber-codex-reset-credits/`. Keep both languages aligned when behaviour changes.
+`/openchamber-dex-reset/`. Keep both languages aligned when behaviour changes.
 Packaging creates a new installable folder, `.tar.gz` archive and `.sha256` file;
 the output paths must not already exist.
 
@@ -54,7 +54,7 @@ has been tested. Remote OpenCode, custom database paths, V1 `auth.json`, VS Code
 mobile hosting are outside scope. No live credit consumption has been verified.
 
 For small fixes, send a pull request; discuss larger changes in an issue first.
-See [Contributing on GitHub](https://github.com/sofianbll/openchamber-codex-reset-credits/blob/main/CONTRIBUTING.md).
+See [Contributing on GitHub](https://github.com/sofianbll/openchamber-dex-reset/blob/main/CONTRIBUTING.md).
 Do not include credentials or private account data in fixtures, logs or screenshots.
 
 ## Claude reset contract

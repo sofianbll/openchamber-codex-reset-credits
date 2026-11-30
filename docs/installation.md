@@ -21,13 +21,13 @@ schema are supported. Remote OpenCode servers and custom paths are not supported
 2. Paste the repository URL:
 
    ```text
-   https://github.com/sofianbll/openchamber-codex-reset-credits
+   https://github.com/sofianbll/openchamber-dex-reset
    ```
 
 3. Review and allow the **host service**, then
-   enable **claudex-reset**. The service uses account access tokens to contact
+   enable **dex-reset**. The service uses account access tokens to contact
    providers; [review the boundaries](privacy.md).
-4. Open **claudex-reset** in the rail or **Work Status**. Use Work Status’s section
+4. Open **dex-reset** in the rail or **Work Status**. Use Work Status’s section
    controls to show, hide or reorder it.
 
 Compiled entries are included: no Bun, dependency installation or build is needed.
@@ -39,7 +39,7 @@ Use the extension update controls in **Settings → Extensions**. To pin the 0.2
 release once published, use:
 
 ```text
-https://github.com/sofianbll/openchamber-codex-reset-credits#v0.2.1
+https://github.com/sofianbll/openchamber-dex-reset#v0.2.1
 ```
 
 A pinned tag stays on that version. The unpinned URL follows the default branch.
@@ -47,7 +47,7 @@ A pinned tag stays on that version. The unpinned URL follows the default branch.
 ## Alternative: release archive
 
 Once published, download the prebuilt `.tar.gz` and its SHA-256 checksum from
-[GitHub Releases](https://github.com/sofianbll/openchamber-codex-reset-credits/releases).
+[GitHub Releases](https://github.com/sofianbll/openchamber-dex-reset/releases).
 Verify the archive against the published checksum before extracting it:
 
 ```sh

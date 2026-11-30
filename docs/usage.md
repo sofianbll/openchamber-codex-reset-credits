@@ -1,6 +1,6 @@
 # Use your reset credits
 
-Open **claudex-reset** in the rail for the full panel, or expand its **Work Status**
+Open **dex-reset** in the rail for the full panel, or expand its **Work Status**
 section for the sidebar. Both use the same accounts, credits and service.
 
 ## Three views
@@ -64,7 +64,7 @@ seconds). An account sign-in failure is shown as an error, never as zero credits
 ## Claude resets
 
 Sign in to Claude Code on the machine that runs the OpenChamber service. In
-**claudex-reset → gear**, turn on **Enable Claude resets**. It uses the default
+**dex-reset → gear**, turn on **Enable Claude resets**. It uses the default
 Claude Code profile. Check the email shown before selecting **Use → Confirm
 consumption** in the extension.
 

@@ -347,7 +347,7 @@ function createCreditsService(deps = { accounts: readAccounts, fetch: globalThis
         headers: {
           Authorization: `Bearer ${account.access}`,
           "ChatGPT-Account-Id": account.accountID,
-          "User-Agent": "openchamber-codex-reset-credits",
+          "User-Agent": "openchamber-dex-reset",
           ...body ? { "Content-Type": "application/json" } : {}
         },
         ...body ? { body: JSON.stringify(body) } : {}

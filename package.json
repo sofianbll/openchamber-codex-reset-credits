@@ -1,5 +1,5 @@
 {
-  "name": "openchamber-codex-reset-credits",
+  "name": "openchamber-dex-reset",
   "version": "0.2.1",
   "description": "View and redeem Codex and Claude reset credits in OpenChamber.",
   "private": true,
@@ -7,24 +7,30 @@
   "type": "module",
   "openchamber": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.5.0" },
+    "engines": {
+      "openchamber": ">=2.5.0"
+    },
     "contributes": {
       "panel": {
         "id": "codex-reset-credits",
-        "name": "claudex-reset",
+        "name": "dex-reset",
         "icon": "refresh",
         "entry": "panel/index.html"
       },
       "statusSection": {
         "entry": "panel/index.html",
-        "title": "claudex-reset",
+        "title": "Reset",
         "height": 180,
         "defaultExpanded": true
       },
       "service": {
         "entry": "service/main.js",
         "runtime": "host",
-        "permissions": { "exec": ["security"] }
+        "permissions": {
+          "exec": [
+            "security"
+          ]
+        }
       }
     }
   },

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress';
 
-const repo = 'https://github.com/sofianbll/openchamber-codex-reset-credits';
+const repo = 'https://github.com/sofianbll/openchamber-dex-reset';
 const sidebar = (fr = false) => [
   { text: fr ? 'Premiers pas' : 'Start here', items: [
     { text: fr ? 'Installer et mettre à jour' : 'Install & update', link: `${fr ? '/fr' : ''}/installation` },
@@ -14,12 +14,12 @@ const sidebar = (fr = false) => [
 ];
 
 export default defineConfig({
-  title: 'claudex-reset',
+  title: 'dex-reset',
   description: 'See and use Codex and Claude reset credits in OpenChamber.',
-  base: '/openchamber-codex-reset-credits/',
+  base: '/openchamber-dex-reset/',
   cleanUrls: false,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/openchamber-codex-reset-credits/icon.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/openchamber-dex-reset/icon.svg' }],
     ['meta', { name: 'theme-color', content: '#171717' }],
   ],
   locales: {

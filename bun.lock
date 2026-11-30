@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "openchamber-codex-reset-credits",
+      "name": "openchamber-dex-reset",
       "devDependencies": {
         "@openchamber/sdk": "2.5.3",
         "@types/bun": "^1.4.2",

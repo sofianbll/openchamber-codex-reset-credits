@@ -1,4 +1,4 @@
-export const BUG_REPORT_URL = 'https://github.com/sofianbll/openchamber-codex-reset-credits/issues/new?template=bug_report.md';
+export const BUG_REPORT_URL = 'https://github.com/sofianbll/openchamber-dex-reset/issues/new?template=bug_report.md';
 
 const ERROR_CODES = new Set([
   'SIGN_IN_REQUIRED', 'ACCOUNT_ID_MISSING', 'NOT_GRANTED', 'NO_SERVICE', 'DISABLED', 'DENIED',

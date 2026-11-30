@@ -1,6 +1,6 @@
 # Utiliser les crédits de réinitialisation
 
-Ouvrez **claudex-reset** dans le rail pour le panneau complet, ou sa section dans
+Ouvrez **dex-reset** dans le rail pour le panneau complet, ou sa section dans
 **Work Status** pour la sidebar. Les deux partagent les comptes, crédits et service.
 
 ## Trois vues
@@ -64,7 +64,7 @@ maximum). Une erreur de connexion apparaît comme une erreur, jamais comme zéro
 ## Resets Claude
 
 Connectez-vous à Claude Code sur la machine qui exécute le service OpenChamber.
-Dans **claudex-reset → roue dentée**, cochez **Activer les resets Claude**. Seul
+Dans **dex-reset → roue dentée**, cochez **Activer les resets Claude**. Seul
 le profil Claude Code par défaut est lu. Vérifiez l’adresse affichée, puis
 choisissez **Utiliser → Confirmer la consommation** dans l’extension.
 

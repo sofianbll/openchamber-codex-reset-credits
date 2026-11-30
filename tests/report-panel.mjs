@@ -15,7 +15,7 @@ const artifacts = await mkdtemp(join(tmpdir(), 'codex-report-ui-'));
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const base = 'http://127.0.0.1:4179/';
-const fixed = 'https://github.com/sofianbll/openchamber-codex-reset-credits/issues/new?template=bug_report.md';
+const fixed = 'https://github.com/sofianbll/openchamber-dex-reset/issues/new?template=bug_report.md';
 const frame = page.frameLocator('iframe');
 await page.route(base + '**', async route => {
   if (new URL(route.request().url()).pathname !== '/') return route.continue();
