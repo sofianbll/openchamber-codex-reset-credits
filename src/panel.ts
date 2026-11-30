@@ -91,6 +91,7 @@ function errorCode(error: unknown): string {
 
 function describeError(code: string): string {
   const text = code === 'CLAUDE_SIGN_IN_REQUIRED' ? t.claudeAuth :
+    code === 'CLAUDE_SURFACE_UNSUPPORTED' ? t.claudeSurfaceUnsupported :
     code === 'SIGN_IN_REQUIRED' || code === 'ACCOUNT_ID_MISSING' ? t.auth :
     /PERMISSION|CAPABILITY|SERVICE_DISABLED|SERVICE_NOT|SERVICE_UNAVAILABLE/.test(code) || ['NOT_GRANTED', 'NO_SERVICE', 'DISABLED', 'DENIED'].includes(code) ? t.service :
     code === 'SQLITE_UNAVAILABLE' ? t.sqliteUnavailable : code === 'SQLITE_MISSING' ? t.sqlite : code.startsWith('DATABASE_') ? t.database :
@@ -143,7 +144,8 @@ async function refresh(force = false) {
     if (response.status < 200 || response.status >= 300) throw { code: isRecord(body) && typeof body.error === 'string' ? body.error : 'REQUEST_FAILED' };
     snapshot = parseSnapshot(body);
     for (const account of snapshot.accounts) if (!expanded.has(account.id)) {
-      expanded.set(account.id, (account.active || account.provider === 'claude') && !!availableCount(account));
+      expanded.set(account.id, account.error === 'CLAUDE_SURFACE_UNSUPPORTED' ||
+        (account.active || account.provider === 'claude') && !!availableCount(account));
     }
     for (const account of snapshot.accounts) for (const credit of account.credits ?? []) {
       if (credit.redemption) blocked.delete(key(account, credit));
@@ -224,8 +226,8 @@ const typeLabel = (value: string) => {
 };
 const title = (credit: Credit) => `${credit.title || typeLabel(credit.reset_type)}${(credit.quantity ?? 0) > 1 ? ` ×${credit.quantity}` : ''}`;
 const isAuthError = (account: AccountSnapshot) => /SIGN_IN|AUTH|TOKEN|401|ACCOUNT_ID_MISSING/.test(account.error ?? '');
-const unavailableHint = (account: AccountSnapshot) => `${t.accountUnavailable} · ${isAuthError(account) ?
-  account.provider === 'claude' ? t.claudeAuth : t.auth : t.creditsUnavailable}`;
+const unavailableHint = (account: AccountSnapshot) => account.error === 'CLAUDE_SURFACE_UNSUPPORTED' ? t.claudeSurfaceUnsupported :
+  `${t.accountUnavailable} · ${isAuthError(account) ? account.provider === 'claude' ? t.claudeAuth : t.auth : t.creditsUnavailable}`;
 const daysLeft = (credit: Credit) => credit.expires_at ? Math.max(0, Math.floor((Date.parse(credit.expires_at) - Date.now()) / 86_400_000)) : null;
 const daysText = (left: number) => `${left < 1 ? '<1' : left}${t.dayUnit}`;
 const expiryHint = (left: number) => left < 1 ? t.expiresToday : `${t.expiresIn} ${left} ${t.days}`;

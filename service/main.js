@@ -254,6 +254,8 @@ function parseClaudeCredits(value, now) {
   const status = value.cedar_ember;
   if (!isRecord(status) || typeof status.eligible !== "boolean")
     throw new Failure("INVALID_RESPONSE");
+  if (!status.eligible && status.ineligible_reason === "surface")
+    throw new Failure("CLAUDE_SURFACE_UNSUPPORTED");
   if (!status.eligible)
     return { credits: [], availableCount: 0 };
   if (!Array.isArray(status.grants) || status.grants.length > 200)

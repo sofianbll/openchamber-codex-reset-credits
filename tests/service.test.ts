@@ -293,6 +293,15 @@ describe('Claude resets', () => {
     expect((await missing.service.list()).accounts[0]).toMatchObject({ availableCount: null, error: 'NOT_SUPPORTED' });
     expect([...calls, ...expired.calls, ...missing.calls].every(({ init }) => init.method === 'GET')).toBe(true);
   });
+
+  test('Claude withholding inventory on this surface is not an empty balance', async () => {
+    const surface = setup(() => json({ cedar_ember: { eligible: false, ineligible_reason: 'surface', grants: [] } }), [account]);
+    expect((await surface.service.list()).accounts[0]).toMatchObject({
+      availableCount: null, credits: null, error: 'CLAUDE_SURFACE_UNSUPPORTED',
+    });
+    const noGrant = setup(() => json({ cedar_ember: { eligible: false, ineligible_reason: 'no_grant', grants: [] } }), [account]);
+    expect((await noGrant.service.list()).accounts[0]).toMatchObject({ availableCount: 0, credits: [], error: null });
+  });
 });
 
 test('HTTP boundary authenticates health and rejects invalid requests without leaking errors', async () => {

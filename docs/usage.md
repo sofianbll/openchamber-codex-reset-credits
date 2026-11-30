@@ -75,6 +75,9 @@ account’s [Claude usage](https://claude.ai/settings/usage?highlight=resets).
 
 This opt-in feature uses an undocumented Anthropic API. It can stop working and
 has not been verified by consuming a real Claude ticket.
+If Claude reports that reset tickets are unavailable through the Claude Code
+login, the extension cannot tell how many tickets you have. A ticket may still
+appear under [Claude → Settings → Usage](https://claude.ai/settings/usage?highlight=resets).
 
 ## Report a bug
 

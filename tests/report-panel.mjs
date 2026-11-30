@@ -145,6 +145,11 @@ try {
   await frame.getByText('Réponse du service: Claude a confirmé le reset.', { exact: true }).waitFor();
   assert.deepEqual(await page.evaluate(() => window.serviceCalls.filter(call => call.method === 'POST').map(call => JSON.parse(call.body))),
     [{ credentialID: 'claude:synthetic', creditID: 'full:1', confirmed: true }]);
+  await page.goto(`${base}?fixture=claude_surface&width=260&locale=fr`);
+  await frame.getByRole('button', { name: 'Réglages d’affichage' }).click();
+  await frame.getByRole('checkbox', { name: 'Activer les resets Claude' }).check();
+  await frame.locator('.acct .note').getByText(/Le solde est inconnu ici/).waitFor();
+  assert.equal(await frame.getByText('0 disponible(s)', { exact: true }).count(), 0);
   assert.deepEqual(errors, []);
   console.log(`PASS: report panel, service denial, exact URL/copy, manual fallbacks, privacy, EN/FR, narrow layout, settings and Codex/Claude consumption guards. Screenshots: ${artifacts}`);
 } finally {

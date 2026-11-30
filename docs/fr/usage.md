@@ -75,6 +75,9 @@ compte Claude](https://claude.ai/settings/usage?highlight=resets).
 
 Cette option utilise une API privée d’Anthropic. Elle peut cesser de fonctionner ;
 la consommation d’un ticket Claude réel n’a pas été vérifiée.
+Si Claude ne communique pas les tickets via la connexion Claude Code, le solde
+reste inconnu dans l’extension. Des tickets peuvent être visibles dans
+[Claude → Paramètres → Utilisation](https://claude.ai/settings/usage?highlight=resets).
 
 ## Signaler un bug
 
